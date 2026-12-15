@@ -25,8 +25,8 @@ ROOT = os.path.dirname(HERE)
 # ---------------------------------------------------------------------------
 PREVIEW = True  # LAUNCH: set False -> drops noindex, preview banner, robots Disallow; form goes live
 BASE_URL = "https://qap.eaglewebcreation.com"  # LAUNCH: real domain, e.g. https://qap-inc.com
-FORM_ACTION = "/estimate.php"  # LAUNCH: handler that emails FORM_TO (not in the preview)
-FORM_TO = ""  # TODO: confirm with Landon which inbox gets estimate requests
+FORM_ACTION = "/estimate.php"  # emails FORM_TO once PREVIEW is False (sends nothing on the preview)
+FORM_TO = "landon@qap-inc.com"  # Landon, Dec 15: send all quotes here
 
 SITE = {
     "name": "Quality Asphalt Paving",
@@ -36,15 +36,15 @@ SITE = {
     "phone_vanity": "(307) 587-PAVE",
     "tel": "+13075877283",
     "since": 1997,
-    # TODO: confirm hours. qap-inc.com says 7 am to 5 pm, Google says 8 am to 5 pm.
+    # Landon, Dec 15: keep 7 to 5. Office line only; his cell stays off the site.
     "hours_text": "Monday to Friday, 7 am to 5 pm",
     "hours_schema": ["Mo-Fr 07:00-17:00"],
-    # TODO: ask whether the street address can be public. Kept out of the page copy until then.
+    # Landon, Dec 15: shop address, OK to show.
     "street": "172 Blackburn St. Unit A",
     "city": "Cody",
     "region": "WY",
     "zip": "82414",
-    "show_address": False,
+    "show_address": True,
     "google_reviews": "https://share.google/ezcEVABEkiIx5KYkc",
     "same_as": [
         "https://www.instagram.com/qualityasphaltpaving/",
@@ -121,7 +121,7 @@ SERVICES = [
         "h1": "Parking lot and commercial paving",
         "kicker": "Commercial paving",
         "photo": "strip-mall-lot",
-        "photo_alt": "Newly paved and striped commercial parking lot",
+        "photo_alt": "Newly paved commercial parking lot",
         "gallery": ["clinic-lot-roller", "shop-lot-new", "dealer-lot-trucks"],
         "card": "New lots, overlays and drainage fixes for businesses.",
         "intro": [
@@ -135,7 +135,7 @@ SERVICES = [
             ("Patching and potholes", "Failed sections cut out and replaced."),
             ("Hauling and base work", "Gravel and recycled asphalt brought in and packed."),
             ("Shop and equipment yards", "Heavy-use areas around metal buildings and shops."),
-            # TODO: ask whether they stripe lots (the old site shows striped lots, but striping isn't listed as a service).
+            # Landon, Dec 15: striping, seal coating and crack sealing belong to another company they are buying. Keep them off this site.
         ],
         "faqs": [
             ("Can you pave our lot in sections so we can stay open?",
@@ -168,7 +168,6 @@ SERVICES = [
             ("Overlays", "A new wearing surface on asphalt that is worn but stable."),
             ("Edges and aprons", "Crumbling edges and road connections rebuilt."),
             ("Water damage", "Repairs that also deal with where the water is coming from."),
-            # TODO: ask about crack sealing and sealcoating.
         ],
         "faqs": [
             ("Should I patch, or do I need a whole new surface?",
@@ -220,8 +219,10 @@ GENERAL_FAQS = [
      "Yes. We pave driveways and private roads for homes and ranches, and parking lots and yards for businesses."),
     ("How long have you been in business?",
      "Quality Asphalt Paving is family owned and has been paving since 1997."),
+    ("Are you licensed and insured?",
+     "Yes. Quality Asphalt Paving is licensed and insured."),
     ("What are your office hours?",
-     "Monday to Friday, 7 am to 5 pm. Leave a message or send the form after hours and we'll get back to you."),  # TODO confirm hours
+     "Monday to Friday, 7 am to 5 pm. Leave a message or send the form after hours and we'll get back to you."),
     ("Do you haul gravel and recycled asphalt?",
      "Yes. We haul and install gravel and recycled asphalt products, on their own or as the base for new paving."),
     ("What information helps with an estimate?",
@@ -304,7 +305,7 @@ TOWN_COPY = {
 
 WORK_REEL = [
     ("mountain-home-drive", "Long new driveway up to a log home"),
-    ("strip-mall-lot", "Commercial lot, paved and striped"),
+    ("strip-mall-lot", "Commercial lot, freshly paved"),
     ("clinic-lot-roller", "Rolling a new lot at a new building"),
     ("gate-driveway", "Fresh driveway through the front gate"),
     ("shop-lot-new", "New paving at a metal shop building"),
@@ -682,7 +683,7 @@ def footer_html():
     <div><h2>Office hours</h2><p>{SITE['hours_text']}</p>{addr}</div>
   </div>
   <div class="wrap footer-trust">
-    <p>{E(SITE['legal'])} · <a href="tel:{SITE['tel']}">{SITE['phone']}</a> · Family owned since {SITE['since']}</p>
+    <p>{E(SITE['legal'])} · <a href="tel:{SITE['tel']}">{SITE['phone']}</a> · Family owned since {SITE['since']} · Licensed and insured</p>
     <p>© {YEAR} {E(SITE['legal'])} · <a href="https://eaglewebcreation.com" rel="noopener" target="_blank">Website by Eagle Web Creation</a></p>
   </div>
 </footer>
@@ -1043,6 +1044,7 @@ def write_meta_files():
 
 - Phone: {SITE['phone']} ({SITE['phone_vanity']})
 - Hours: {SITE['hours_text']}
+- Licensed and insured
 - Based in: {SITE['city']}, {SITE['region']}
 
 ## Services
@@ -1082,6 +1084,10 @@ RewriteRule (^|/)\\. - [F,L]
 </IfModule>
 """
     open(os.path.join(ROOT, ".htaccess"), "w").write(ht)
+
+    php = open(os.path.join(HERE, "estimate.php.tpl")).read()
+    php = php.replace("__SEND_TO__", FORM_TO).replace("__LIVE__", "false" if PREVIEW else "true")
+    open(os.path.join(ROOT, "estimate.php"), "w").write(php)
 
 
 def main():
