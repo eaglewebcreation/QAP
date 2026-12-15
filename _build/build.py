@@ -784,8 +784,8 @@ def page_home():
 
 <section class="facts" aria-label="Quick facts">
   <div class="wrap facts-grid">
-    <div class="fact"><strong><span data-count="{years}">{years}</span> years</strong><span>paving, family owned since {SITE['since']}</span></div>
-    <div class="fact"><strong>Free</strong><span>estimates and project planning</span></div>
+    <div class="fact"><strong><span class="fact-num" data-count="{years}">{years}</span> years</strong><span>paving, family owned since {SITE['since']}</span></div>
+    <div class="fact"><strong>Free estimates</strong><span>and free project planning</span></div>
     <div class="fact"><strong>Homes &amp; businesses</strong><span>residential and commercial work</span></div>
   </div>
 </section>

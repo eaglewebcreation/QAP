@@ -121,6 +121,7 @@ p { margin: 0 0 1em; }
 .fact:last-child { border-right: 0; }
 .fact strong { display: block; font: 900 clamp(1.45rem, 2.4vw, 2rem)/1.05 var(--display); color: var(--teal); margin-bottom: 6px; }
 .fact span { color: #c9cbcd; font-size: .95rem; }
+.fact strong .fact-num { display: inline-block; min-width: 1.15em; font: inherit; font-size: 1.75em; line-height: .9; color: var(--stripe); vertical-align: -0.08em; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .facts { margin-top: 0; } .facts-grid { grid-template-columns: 1fr; } .fact { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.1); padding: 18px 22px; } }
 
 /* Section heads */
