@@ -53,8 +53,8 @@ SITE = {
 }
 
 TOWNS = [
-    # slug, name, photo. TODO: confirm Riverton and Lander are served (qap-inc.com lists
-    # Park, Big Horn, Washakie and Hot Springs counties; both towns are in Fremont County).
+    # slug, name, photo. Riverton and Lander are growth areas (Talon, Dec 15): write them
+    # as "we serve this area", never as past jobs there.
     ("cody", "Cody", "roller-mountain-road"),
     ("powell", "Powell", "strip-mall-lot"),
     ("lovell", "Lovell", "forest-drive"),
@@ -919,9 +919,7 @@ def page_town(slug, name, photo):
         f'<a class="other-card" href="/{s["slug"]}/"><span>{E(s["short"])}</span><small>{E(s["card"])}</small></a>' for s in SERVICES
     )
     near = "".join(f'<li><a href="/asphalt-paving-{t}-wy/">{n}, WY</a></li>' for t, n, _ in TOWNS if t != slug)
-    todo = ("\n<!-- TODO: confirm with Landon that Quality Asphalt Paving takes jobs in "
-            f"{name} (outside the counties listed on qap-inc.com). -->") if slug in ("riverton", "lander") else ""
-    body = f"""{todo}
+    body = f"""
 <section class="town-head">
   <div class="town-photo">{pic(photo, f'Asphalt paving job by Quality Asphalt Paving', sizes='100vw', eager=True)}</div>
   <div class="wrap town-head-inner">
@@ -976,7 +974,6 @@ def page_faq():
     <aside class="towns-box" aria-labelledby="towns-h">
       <h2 id="towns-h">Towns we serve</h2>
       <ul class="town-links">{towns}</ul>
-      <!-- TODO: confirm the full service area with Landon (qap-inc.com lists Park, Big Horn, Washakie and Hot Springs counties). -->
     </aside>
   </div>
 </section>
