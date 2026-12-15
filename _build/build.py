@@ -120,9 +120,9 @@ SERVICES = [
         "desc": "Commercial asphalt paving: new parking lots, overlays on worn lots, drainage fixes and patching for shops, offices and dealerships. Free estimates.",
         "h1": "Parking lot and commercial paving",
         "kicker": "Commercial paving",
-        "photo": "strip-mall-lot",
-        "photo_alt": "Newly paved commercial parking lot",
-        "gallery": ["clinic-lot-roller", "shop-lot-new", "dealer-lot-trucks"],
+        "photo": "medical-campus-lot",  # Landon's photos, Dec 15
+        "photo_alt": "New asphalt parking lot at a large commercial building",
+        "gallery": ["restaurant-lot-new", "gated-yard-road", "clinic-lot-roller"],
         "card": "New lots, overlays and drainage fixes for businesses.",
         "intro": [
             "Your parking lot is the first thing customers drive on. We pave new lots at new buildings and put new surfaces on worn ones, for shops, offices, clinics, churches and dealerships.",
@@ -305,6 +305,9 @@ TOWN_COPY = {
 
 WORK_REEL = [
     ("mountain-home-drive", "Long new driveway up to a log home"),
+    ("medical-campus-lot", "New lot at a large commercial building"),
+    ("restaurant-lot-new", "Restaurant lot, freshly paved"),
+    ("gated-yard-road", "New paving through a gated shop yard"),
     ("strip-mall-lot", "Commercial lot, freshly paved"),
     ("clinic-lot-roller", "Rolling a new lot at a new building"),
     ("gate-driveway", "Fresh driveway through the front gate"),
