@@ -683,7 +683,7 @@ def footer_html():
   </div>
   <div class="wrap footer-trust">
     <p>{E(SITE['legal'])} · <a href="tel:{SITE['tel']}">{SITE['phone']}</a> · Family owned since {SITE['since']}</p>
-    <p>© {YEAR} {E(SITE['legal'])}</p>
+    <p>© {YEAR} {E(SITE['legal'])} · <a href="https://eaglewebcreation.com" rel="noopener" target="_blank">Website by Eagle Web Creation</a></p>
   </div>
 </footer>
 <div class="mobile-bar">
