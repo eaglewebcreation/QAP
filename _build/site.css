@@ -356,7 +356,7 @@ p { margin: 0 0 1em; }
 :root { --rail-w: 0px; }
 .pave-rail { display: none; }
 @media screen {
-  :root { --rail-w: 56px; }
+  :root { --rail-w: 76px; }
   body { padding-left: var(--rail-w); }
   .pave-rail {
     display: block; position: fixed; top: 0; bottom: 0; left: 0; width: var(--rail-w); z-index: 70; overflow: hidden; pointer-events: none;
@@ -379,8 +379,8 @@ p { margin: 0 0 1em; }
   /* rolled and finished, with the yellow centerline */
   .pr-done {
     background-color: #1D1F21;
-    background-image: repeating-linear-gradient(180deg, var(--stripe) 0 34px, transparent 34px 58px), radial-gradient(circle at 40% 50%, rgba(255,255,255,.05) 0 1px, transparent 1.3px);
-    background-size: 4px 100%, 5px 5px;
+    background-image: repeating-linear-gradient(180deg, var(--stripe) 0 40px, transparent 40px 68px), radial-gradient(circle at 40% 50%, rgba(255,255,255,.05) 0 1px, transparent 1.3px);
+    background-size: 5px 100%, 5px 5px;
     background-position: center top, 0 0;
     background-repeat: repeat-y, repeat;
     box-shadow: inset 3px 0 0 #2b2e31, inset -6px 0 0 #2b2e31;
