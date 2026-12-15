@@ -28,13 +28,34 @@
       }, { threshold: 0.25 });
       stops.forEach(function (s) { io.observe(s); });
       var ticking = false;
+      /* Map the road's height to its length, so the paved end sits level with the
+         same spot on screen the whole way down and finishes in view. */
+      var table = [];
+      try {
+        var total = mask.getTotalLength();
+        for (var i = 0; i <= 200; i++) {
+          var len = total * i / 200;
+          table.push([mask.getPointAtLength(len).y / 1000, i / 200]);
+        }
+      } catch (e) { table = []; }
+      var lengthAt = function (y) {
+        if (!table.length) return y;
+        for (var j = 1; j < table.length; j++) {
+          if (table[j][0] >= y) {
+            var a = table[j - 1], b = table[j];
+            var t = b[0] === a[0] ? 0 : (y - a[0]) / (b[0] - a[0]);
+            return a[1] + (b[1] - a[1]) * t;
+          }
+        }
+        return 1;
+      };
       var draw = function () {
         ticking = false;
         var r = road.getBoundingClientRect();
         var vh = window.innerHeight;
-        var p = (vh * 0.75 - r.top) / r.height;
+        var p = (vh * 0.6 - r.top) / r.height;
         p = Math.max(0, Math.min(1, p));
-        mask.style.strokeDashoffset = String(1 - p);
+        mask.style.strokeDashoffset = String(1 - lengthAt(p));
       };
       window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
       window.addEventListener('resize', draw);

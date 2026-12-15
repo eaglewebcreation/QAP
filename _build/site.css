@@ -136,7 +136,7 @@ p { margin: 0 0 1em; }
 .road-asphalt { stroke: var(--asphalt); stroke-width: 22; }
 .road-stripe { stroke: var(--stripe); stroke-width: 2.5; stroke-linecap: butt; }
 .road-stripe { stroke-dasharray: 12 14; }
-.road-draw-mask { stroke: #fff; stroke-width: 40; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.road-svg .road-draw-mask { vector-effect: none; stroke: #fff; stroke-width: 40; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
 .road-wrap.is-static .road-draw-mask { stroke-dashoffset: 0; }
 .road-stop { position: relative; display: grid; grid-template-columns: 1fr 160px 1fr; align-items: center; margin-bottom: 70px; }
 .road-stop:last-child { margin-bottom: 0; }
