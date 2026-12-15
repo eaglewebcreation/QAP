@@ -327,7 +327,7 @@ PROJECT_TYPES = [
 # ---------------------------------------------------------------------------
 E = html.escape
 YEAR = date.today().year
-ASSET_V = date.today().strftime("%Y%m%d")
+ASSET_V = __import__("datetime").datetime.now().strftime("%Y%m%d%H%M")
 
 
 def url(path):
