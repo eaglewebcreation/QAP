@@ -521,6 +521,60 @@ def nav_html(current):
     banner = ('<div class="preview-bar">Preview site for Quality Asphalt Paving. Not live yet.</div>' if PREVIEW else "")
     return f"""<body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="pave-rail" aria-hidden="true">
+  <div class="pr-layer pr-mat"></div>
+  <div class="pr-layer pr-done"></div>
+  <div class="pr-crew">
+    <svg class="pr-svg" viewBox="0 0 40 230" width="40" height="230" focusable="false">
+      <defs>
+        <linearGradient id="prDrum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e42"/><stop offset=".45" stop-color="#8a9096"/><stop offset="1" stop-color="#34383c"/></linearGradient>
+        <linearGradient id="prYellow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a91f"/><stop offset=".35" stop-color="#f6cf4f"/><stop offset="1" stop-color="#c9971a"/></linearGradient>
+        <linearGradient id="prSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f767c"/><stop offset=".4" stop-color="#a7adb2"/><stop offset="1" stop-color="#666d73"/></linearGradient>
+        <linearGradient id="prCab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#085f57"/><stop offset=".4" stop-color="#0f9a8d"/><stop offset="1" stop-color="#075a52"/></linearGradient>
+        <linearGradient id="prGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe6e3"/><stop offset="1" stop-color="#6f8f8c"/></linearGradient>
+      </defs>
+      <!-- roller (rear of the crew, compacting the new mat) -->
+      <g class="pr-roller">
+        <rect x="2" y="2" width="36" height="12" rx="3" fill="url(#prDrum)"/>
+        <path d="M4 5h32M4 8h32M4 11h32" stroke="#3b3f43" stroke-width=".8"/>
+        <rect x="8" y="13" width="24" height="32" rx="3" fill="url(#prYellow)"/>
+        <rect x="11" y="21" width="18" height="15" rx="2" fill="#1D1F21"/>
+        <rect x="13" y="23" width="14" height="4" rx="1" fill="url(#prGlass)" opacity=".55"/><circle cx="20" cy="31" r="2.2" fill="#3a3f44"/>
+        <rect x="2" y="44" width="36" height="12" rx="3" fill="url(#prDrum)"/>
+        <path d="M4 47h32M4 50h32M4 53h32" stroke="#3b3f43" stroke-width=".8"/>
+      </g>
+      <!-- asphalt paver: screed at the back, hopper at the front -->
+      <g class="pr-paver">
+        <rect x="0" y="70" width="40" height="10" rx="1.5" fill="url(#prDrum)"/>
+        <rect x="0" y="70" width="3" height="10" fill="#F2C230"/>
+        <rect x="37" y="70" width="3" height="10" fill="#F2C230"/>
+        <path d="M5 75h30" stroke="#6a7075" stroke-width=".8"/>
+        <rect x="6" y="80" width="28" height="48" rx="3" fill="url(#prYellow)"/>
+        <rect x="9" y="86" width="22" height="20" rx="2" fill="#1D1F21"/>
+        <circle cx="15" cy="93" r="2.6" fill="#3a3f44"/>
+        <circle cx="25" cy="93" r="2.6" fill="#3a3f44"/><rect x="12" y="99" width="16" height="2" rx="1" fill="#15B1A2" opacity=".8"/>
+        <rect x="10" y="110" width="20" height="3" rx="1" fill="#c99d1c"/>
+        <rect x="10" y="116" width="20" height="3" rx="1" fill="#c99d1c"/>
+        <path d="M3 128h34l-3 21H6z" fill="#2a2d30" stroke="#F2C230" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M8 132h24l-2 14H10z" fill="#141617"/>
+        <circle cx="13" cy="137" r="1.1" fill="#3a3d40"/><circle cx="20" cy="140" r="1.3" fill="#3a3d40"/><circle cx="27" cy="136" r="1" fill="#3a3d40"/><circle cx="17" cy="143" r="1" fill="#3a3d40"/><circle cx="24" cy="143" r=".9" fill="#3a3d40"/>
+      </g>
+      <!-- dump truck in front, feeding mix into the hopper -->
+      <g class="pr-truck">
+        <rect x="5" y="155" width="30" height="46" rx="2" fill="url(#prSteel)"/>
+        <rect x="7.5" y="157.5" width="25" height="41" rx="1.5" fill="#141617"/>
+        <circle cx="13" cy="166" r="1.2" fill="#3a3d40"/><circle cx="22" cy="172" r="1.4" fill="#3a3d40"/><circle cx="28" cy="181" r="1.1" fill="#3a3d40"/><circle cx="16" cy="188" r="1.2" fill="#3a3d40"/><circle cx="25" cy="193" r="1" fill="#3a3d40"/>
+        <rect x="3" y="160" width="3" height="9" rx="1" fill="#1D1F21"/><rect x="34" y="160" width="3" height="9" rx="1" fill="#1D1F21"/>
+        <rect x="3" y="185" width="3" height="9" rx="1" fill="#1D1F21"/><rect x="34" y="185" width="3" height="9" rx="1" fill="#1D1F21"/>
+        <rect x="17" y="200" width="6" height="5" fill="#2b2e31"/>
+        <rect x="7" y="204" width="26" height="23" rx="4" fill="url(#prCab)"/>
+        <rect x="10" y="217" width="20" height="7" rx="2" fill="url(#prGlass)"/>
+        <rect x="10" y="206" width="20" height="8" rx="2" fill="#0a6b62" opacity=".6"/>
+        <rect x="3" y="211" width="3" height="9" rx="1" fill="#1D1F21"/><rect x="34" y="211" width="3" height="9" rx="1" fill="#1D1F21"/>
+      </g>
+    </svg>
+  </div>
+</div>
 {banner}
 <header class="site-header">
   <div class="wrap header-inner">

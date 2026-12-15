@@ -141,3 +141,38 @@
     });
   });
 })();
+
+/* Paving rail: the crew drives down the left edge as the page scrolls,
+   laying hot mix behind the paver and finished asphalt behind the roller. */
+(function () {
+  var rail = document.querySelector('.pave-rail');
+  if (!rail) return;
+  var crew = rail.querySelector('.pr-crew');
+  var mat = rail.querySelector('.pr-mat');
+  var done = rail.querySelector('.pr-done');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* points on the crew drawing, as a share of its 230-unit height */
+  var SCREED = 75 / 230, ROLLER = 30 / 230;
+  var ticking = false;
+
+  function place() {
+    ticking = false;
+    var railH = rail.clientHeight;
+    var crewH = crew.offsetHeight;
+    if (!railH || !crewH) return;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = reduce ? 1 : (max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1);
+    var y = p * (railH - crewH);
+    crew.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+    var matEnd = y + crewH * SCREED;
+    var doneEnd = y + crewH * ROLLER;
+    mat.style.clipPath = 'inset(0 0 ' + Math.max(0, railH - matEnd).toFixed(1) + 'px 0)';
+    done.style.clipPath = 'inset(0 0 ' + Math.max(0, railH - doneEnd).toFixed(1) + 'px 0)';
+    rail.classList.toggle('is-finished', p > 0.995);
+  }
+  function req() { if (!ticking) { ticking = true; window.requestAnimationFrame(place); } }
+  place();
+  if (!reduce) window.addEventListener('scroll', req, { passive: true });
+  window.addEventListener('resize', req);
+  window.addEventListener('load', req);
+})();
