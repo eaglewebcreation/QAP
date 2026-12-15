@@ -644,9 +644,22 @@ def estimate_section(preset=""):
 """
 
 
+SOCIAL = [
+    ("Google", "https://share.google/ezcEVABEkiIx5KYkc",
+     '<path d="M21.6 12.23c0-.7-.06-1.37-.18-2.02H12v3.82h5.4a4.62 4.62 0 0 1-2 3.03v2.52h3.24c1.9-1.75 2.96-4.32 2.96-7.35z"/><path d="M12 22c2.7 0 4.97-.9 6.63-2.42l-3.24-2.52c-.9.6-2.04.96-3.39.96-2.6 0-4.81-1.76-5.6-4.12H3.06v2.6A10 10 0 0 0 12 22z"/><path d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.06a10 10 0 0 0 0 9z"/><path d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2 10 10 0 0 0 3.06 7.5L6.4 10.1C7.19 7.74 9.4 5.98 12 5.98z"/>'),
+    ("Instagram", "https://www.instagram.com/qualityasphaltpaving/",
+     '<path d="M12 2.2c3.2 0 3.58 0 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s0-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33 0 7.05.07 2.7.27.27 2.7.07 7.05 0 8.33 0 8.74 0 12s0 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 24 8.74 24 12 24s3.67 0 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s0-3.67-.07-4.95C23.73 2.7 21.3.27 16.95.07 15.67 0 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/>'),
+    ("LinkedIn", "https://www.linkedin.com/company/quality-asphalt-paving-inc./home/",
+     '<path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>'),
+]
+
+
 def footer_html():
     svc = "".join(f'<li><a href="/{s["slug"]}/">{E(s["short"])}</a></li>' for s in SERVICES)
     towns = "".join(f'<li><a href="/asphalt-paving-{t}-wy/">{n}, WY</a></li>' for t, n, _ in TOWNS)
+    social = '<div class="footer-social">' + "".join(
+        f'<a href="{u}" rel="noopener" target="_blank" aria-label="Quality Asphalt Paving on {n}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{d}</svg></a>'
+        for n, u, d in SOCIAL) + '</div>'
     addr = (f'<p>{E(SITE["street"])}<br>{SITE["city"]}, {SITE["region"]} {SITE["zip"]}</p>' if SITE["show_address"] else "")
     return f"""
 </main>
@@ -663,7 +676,7 @@ def footer_html():
   <div class="wrap footer-cols">
     <div><h2>Services</h2><ul>{svc}</ul></div>
     <div><h2>Towns we serve</h2><ul>{towns}</ul></div>
-    <div><h2>Company</h2><ul><li><a href="/faq/">FAQ</a></li><li><a href="/#estimate">Free estimate</a></li><li><a href="{SITE['google_reviews']}" rel="noopener" target="_blank">Google reviews</a></li></ul></div>
+    <div><h2>Company</h2><ul><li><a href="/faq/">FAQ</a></li><li><a href="/#estimate">Free estimate</a></li><li><a href="{SITE['google_reviews']}" rel="noopener" target="_blank">Google reviews</a></li></ul>{social}</div>
     <div><h2>Office hours</h2><p>{SITE['hours_text']}</p>{addr}</div>
   </div>
   <div class="wrap footer-trust">

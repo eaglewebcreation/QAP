@@ -333,6 +333,10 @@ p { margin: 0 0 1em; }
 .footer-cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .footer-cols a { color: #fff; text-decoration: none; }
 .footer-cols a:hover { color: var(--teal); }
+.footer-social { display: flex; gap: 10px; margin-top: 18px; }
+.footer-cols .footer-social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; transition: background .2s ease, color .2s ease; }
+.footer-cols .footer-social a:hover, .footer-cols .footer-social a:focus-visible { background: var(--teal); color: #fff; }
+.footer-social svg { width: 18px; height: 18px; fill: currentColor; }
 .footer-trust { border-top: 1px solid rgba(255,255,255,.1); padding-top: 22px; padding-bottom: 30px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: .9rem; }
 .footer-trust p { margin: 0; }
 .footer-trust a { color: #fff; }
