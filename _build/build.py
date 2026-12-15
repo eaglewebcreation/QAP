@@ -1,0 +1,1042 @@
+#!/usr/bin/env python3
+"""Quality Asphalt Paving site generator.
+
+Run from anywhere:  python3 -I _build/build.py
+It writes the finished site into the repo root (index.html, page folders, assets/,
+sitemap.xml, robots.txt, llms.txt, .htaccess, 404.html).
+
+Everything SEO lives in this file: SITE (business facts), PAGES (per-page title,
+description, H1, schema) and the schema helpers. See _build/SEO-LAUNCH.md for the
+launch checklist. Lines marked TODO need an answer from the client.
+"""
+import html
+import json
+import os
+import shutil
+from datetime import date
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+# ---------------------------------------------------------------------------
+# Switches for launch
+# ---------------------------------------------------------------------------
+PREVIEW = True  # LAUNCH: set False -> drops noindex, preview banner, robots Disallow; form goes live
+BASE_URL = "https://qap.eaglewebcreation.com"  # LAUNCH: real domain, e.g. https://qap-inc.com
+FORM_ACTION = "/estimate.php"  # LAUNCH: handler that emails FORM_TO (not in the preview)
+FORM_TO = ""  # TODO: confirm with Landon which inbox gets estimate requests
+
+SITE = {
+    "name": "Quality Asphalt Paving",
+    "legal": "Quality Asphalt Paving, Inc.",
+    "tagline": "For the road ahead.",
+    "phone": "(307) 587-7283",
+    "phone_vanity": "(307) 587-PAVE",
+    "tel": "+13075877283",
+    "since": 1997,
+    # TODO: confirm hours. qap-inc.com says 7 am to 5 pm, Google says 8 am to 5 pm.
+    "hours_text": "Monday to Friday, 7 am to 5 pm",
+    "hours_schema": ["Mo-Fr 07:00-17:00"],
+    # TODO: ask whether the street address can be public. Kept out of the page copy until then.
+    "street": "172 Blackburn St. Unit A",
+    "city": "Cody",
+    "region": "WY",
+    "zip": "82414",
+    "show_address": False,
+    "google_reviews": "https://share.google/ezcEVABEkiIx5KYkc",
+    "same_as": [
+        "https://www.instagram.com/qualityasphaltpaving/",
+        "https://www.linkedin.com/company/quality-asphalt-paving-inc./",
+    ],
+}
+
+TOWNS = [
+    # slug, name, photo. TODO: confirm Riverton and Lander are served (qap-inc.com lists
+    # Park, Big Horn, Washakie and Hot Springs counties; both towns are in Fremont County).
+    ("cody", "Cody", "roller-mountain-road"),
+    ("powell", "Powell", "strip-mall-lot"),
+    ("lovell", "Lovell", "forest-drive"),
+    ("riverton", "Riverton", "dealer-lot-trucks"),
+    ("lander", "Lander", "gate-driveway"),
+]
+
+# ---------------------------------------------------------------------------
+# Real reviews, word for word. Never invent one.
+# ---------------------------------------------------------------------------
+REVIEWS = [
+    {
+        "text": "Great Locally Owned Business! Wonderful Staff & Outstanding Work! Thank You Quality Asphalt Paving Inc.",
+        "who": "Rocky Mountain Decals & Vinyl LLC",
+        "where": "Google review",
+        "stars": 5,
+    },
+    # TODO: add more 5-star reviews word for word as they come in.
+]
+
+# ---------------------------------------------------------------------------
+# Services (the four main pages besides home)
+# ---------------------------------------------------------------------------
+SERVICES = [
+    {
+        "slug": "asphalt-driveways",
+        "nav": "Driveways",
+        "short": "Driveways & private roads",
+        "title": "Asphalt Driveways & Private Roads | Quality Asphalt Paving",
+        "desc": "New asphalt driveways, long private roads and gravel-to-asphalt conversions, with base work done right. Family owned since 1997. Free estimates.",
+        "h1": "Asphalt driveways and private roads",
+        "kicker": "Residential paving",
+        "photo": "home-driveway-fresh",
+        "photo_alt": "Freshly paved asphalt driveway leading to a log-sided garage",
+        "gallery": ["gate-driveway", "forest-drive", "mountain-home-drive"],
+        "card": "New driveways, long lanes and gravel-to-asphalt conversions.",
+        "intro": [
+            "A new asphalt driveway changes how a place looks and how it works every day. We pave new driveways, long ranch and cabin roads, and turn worn gravel drives into asphalt.",
+            "Most driveway problems start under the surface, so every job starts with the base: grade, gravel and drainage. Then we pave, roll and leave a clean edge.",
+        ],
+        "includes": [
+            ("New driveways", "Homes, shops and cabins, short or long."),
+            ("Private roads and lanes", "Long drives and shared roads to rural property."),
+            ("Gravel to asphalt", "We check your gravel base and pave over it when it's ready."),
+            ("Aprons and turnarounds", "Where the drive meets the road, and room to turn a trailer."),
+            ("Base and drainage", "Grading so water runs off the drive, not under it."),
+            ("Repairs on older drives", "Patching and overlays when the base is still sound."),
+        ],
+        "faqs": [
+            ("How soon can I drive on a new asphalt driveway?",
+             "You can usually walk on it the next day and drive on it after a few days, longer in hot weather. We'll give you the exact time for your job."),  # TODO confirm
+            ("Can you pave over my gravel driveway?",
+             "Often, yes. A gravel drive that is packed and drains well can be a good base. We check it during the free estimate and tell you if it needs more gravel or grading first."),
+            ("How do I take care of a new driveway?",
+             "Keep heavy trucks off the edges, don't turn your wheels while the car is parked in the first weeks, and keep water moving off the surface. We go over it with you when the job is done."),
+        ],
+    },
+    {
+        "slug": "parking-lot-paving",
+        "nav": "Parking Lots",
+        "short": "Parking lots & commercial",
+        "title": "Parking Lot & Commercial Asphalt Paving | Quality Asphalt Paving",
+        "desc": "Commercial asphalt paving: new parking lots, overlays on worn lots, drainage fixes and patching for shops, offices and dealerships. Free estimates.",
+        "h1": "Parking lot and commercial paving",
+        "kicker": "Commercial paving",
+        "photo": "strip-mall-lot",
+        "photo_alt": "Newly paved and striped commercial parking lot",
+        "gallery": ["clinic-lot-roller", "shop-lot-new", "dealer-lot-trucks"],
+        "card": "New lots, overlays and drainage fixes for businesses.",
+        "intro": [
+            "Your parking lot is the first thing customers drive on. We pave new lots at new buildings and put new surfaces on worn ones, for shops, offices, clinics, churches and dealerships.",
+            "Before we start, we walk the lot with you and plan which sections close when, so you know what to expect each day.",  # TODO confirm phasing
+        ],
+        "includes": [
+            ("New commercial lots", "Base, grade and paving at new buildings."),
+            ("Overlays", "A new layer of asphalt over a lot with a solid base."),
+            ("Drainage and grade fixes", "Low spots and standing water corrected before paving."),
+            ("Patching and potholes", "Failed sections cut out and replaced."),
+            ("Hauling and base work", "Gravel and recycled asphalt brought in and packed."),
+            ("Shop and equipment yards", "Heavy-use areas around metal buildings and shops."),
+            # TODO: ask whether they stripe lots (the old site shows striped lots, but striping isn't listed as a service).
+        ],
+        "faqs": [
+            ("Can you pave our lot in sections so we can stay open?",
+             "In most cases, yes. We split the work so part of the lot stays usable, and we go over the schedule with you before we start."),  # TODO confirm
+            ("What's the difference between an overlay and a new lot?",
+             "An overlay puts a new layer of asphalt over a lot whose base is still solid. If the base has failed, it has to be fixed or replaced first. We'll tell you which one your lot needs."),
+            ("Do you give written estimates for commercial jobs?",
+             "Yes. Estimates are free, and we put the scope of work and the price in writing."),  # TODO confirm
+        ],
+    },
+    {
+        "slug": "asphalt-repair",
+        "nav": "Repair",
+        "short": "Repair, patching & overlays",
+        "title": "Asphalt Repair, Pothole Patching & Overlays | Quality Asphalt Paving",
+        "desc": "Pothole repair, cut-and-patch of failed asphalt and overlays on worn surfaces for driveways, parking lots and private roads. Free estimates.",
+        "h1": "Asphalt repair, patching and overlays",
+        "kicker": "Repairs",
+        "photo": "downtown-lot-overlay",
+        "photo_alt": "New asphalt overlay on a commercial lot with traffic cones",
+        "gallery": ["commercial-lot-rolling", "clinic-lot-roller", "roller-mountain-road"],
+        "card": "Potholes, failed spots and worn surfaces put right.",
+        "intro": [
+            "Potholes and cracks grow with every freeze and thaw. We cut out failed spots, fix potholes and put new overlays on worn surfaces for homes, businesses and private roads.",
+            "A patch only lasts if the problem underneath is fixed, so we look at what caused the damage before we pave over it.",
+        ],
+        "includes": [
+            ("Pothole repair", "Holes cut square, filled and packed, not just topped off."),
+            ("Cut and patch", "Soft or broken areas removed down to a solid base."),
+            ("Overlays", "A new wearing surface on asphalt that is worn but stable."),
+            ("Edges and aprons", "Crumbling edges and road connections rebuilt."),
+            ("Water damage", "Repairs that also deal with where the water is coming from."),
+            # TODO: ask about crack sealing and sealcoating.
+        ],
+        "faqs": [
+            ("Should I patch, or do I need a whole new surface?",
+             "If the trouble is in a few spots and the rest is solid, patching makes sense. If cracks run across most of the surface, an overlay or new pavement usually costs less over time. We'll show you what we see."),
+            ("When is the best time of year for asphalt repair?",
+             "Asphalt goes down in warm weather, so most paving and patching happens from spring through fall. You can call any time of year to get on the schedule."),  # TODO confirm season
+            ("Why do potholes keep coming back?",
+             "Most come back because water got under the asphalt. A lasting repair removes the soft area, firms up the base and seals the edges of the patch."),
+        ],
+    },
+    {
+        "slug": "gravel-recycled-asphalt",
+        "nav": "Gravel & Millings",
+        "short": "Gravel & recycled asphalt",
+        "title": "Gravel & Recycled Asphalt Millings | Quality Asphalt Paving",
+        "desc": "We haul and install gravel and recycled asphalt millings for driveways, yards, lots and ranch roads. A firm, low-dust surface that costs less than paving.",
+        "h1": "Gravel and recycled asphalt",
+        "kicker": "Hauling and install",
+        "photo": "crew-convoy-canyon",
+        "photo_alt": "Dump truck and lowboy trailer hauling paving equipment through a canyon",
+        "gallery": ["roller-mountain-road", "commercial-lot-rolling", "shop-lot-new"],
+        "card": "Gravel and millings hauled, spread and packed.",
+        "intro": [
+            "We haul and install gravel and recycled asphalt products. Recycled asphalt, also called millings, packs hard into a firm surface with less dust than gravel, for less than the cost of new asphalt.",
+            "It works well on driveways, shop yards, equipment lots and ranch roads, and it makes a solid base if you decide to pave later.",
+        ],
+        "includes": [
+            ("Gravel hauling and spreading", "Road base and gravel delivered and spread."),
+            ("Recycled asphalt install", "Millings laid, graded and rolled tight."),
+            ("Base for future paving", "Get a firm surface now and pave on it later."),
+            ("Yards and equipment lots", "Surfaces that hold up to trucks and machinery."),
+            ("Grading and compaction", "Shaped to drain and packed to stay put."),
+        ],
+        "faqs": [
+            ("What is recycled asphalt?",
+             "It's old asphalt that has been ground up. Once it's laid and packed, it binds back together into a firm surface that sheds water and makes less dust than gravel."),
+            ("Is recycled asphalt a good step before paving?",
+             "It can be. A packed recycled asphalt base gives you a solid surface to drive on now and a good base if you pave later."),
+            ("Do you deliver material only, or install it too?",
+             "We haul and install. If you only need material delivered, ask when you call for your estimate."),  # TODO confirm delivery-only
+        ],
+    },
+]
+
+GENERAL_FAQS = [
+    ("Are estimates free?",
+     "Yes. Estimates and project planning are free. Call (307) 587-7283 or send the estimate form and we'll set up a time to look at the job."),
+    ("Do you do residential and commercial work?",
+     "Yes. We pave driveways and private roads for homes and ranches, and parking lots and yards for businesses."),
+    ("How long have you been in business?",
+     "Quality Asphalt Paving is family owned and has been paving since 1997."),
+    ("What are your office hours?",
+     "Monday to Friday, 7 am to 5 pm. Leave a message or send the form after hours and we'll get back to you."),  # TODO confirm hours
+    ("Do you haul gravel and recycled asphalt?",
+     "Yes. We haul and install gravel and recycled asphalt products, on their own or as the base for new paving."),
+    ("What information helps with an estimate?",
+     "Where the job is, what you want done, and a rough size if you know it. Length times width in feet gives the square footage. Photos help too."),
+]
+
+# Town pages: unique copy per town (keep shared 5-word phrases under 25%).
+TOWN_COPY = {
+    "cody": {
+        "intro": [
+            "Cody is home base for Quality Asphalt Paving, so jobs here are close to the shop. We pave driveways, private roads and business lots in town and out on the rural roads around it.",
+            "From a short drive off a residential street to a long lane up to a house with a view, we plan each job around the ground it sits on.",
+        ],
+        "faqs": [
+            ("Can I get a free paving estimate in Cody?",
+             "Yes. Call (307) 587-7283 or use the form below, and we'll come look at the job and talk through it with you."),
+            ("Do you pave long rural drives outside Cody?",
+             "Yes. Long private drives and lanes are a regular part of our work, including gravel drives turned into asphalt."),
+            ("How early should I get on the schedule?",
+             "The paving season fills up, so calling in late winter or early spring gives you the best chance at the dates you want."),  # TODO confirm
+        ],
+    },
+    "powell": {
+        "intro": [
+            "Quality Asphalt Paving takes driveway, parking lot and repair work in Powell, from farm lanes and acreage drives to business lots near downtown.",
+            "Flat ground still needs a plan for water, so we set the grade before any asphalt goes down.",
+        ],
+        "faqs": [
+            ("Do you work on farm and acreage driveways around Powell?",
+             "Yes. We pave and repair long driveways and lanes on farm and acreage property, and we can lay recycled asphalt where full paving isn't needed yet."),
+            ("Can you put a new surface on a worn lot in Powell?",
+             "If the base under the lot is still solid, an overlay is often the right fix. We check the lot first and tell you what it needs."),
+            ("Who should I call to set up a Powell estimate?",
+             "Call our office at (307) 587-7283 or send the estimate form on this page."),
+        ],
+    },
+    "lovell": {
+        "intro": [
+            "We take paving and asphalt repair jobs in Lovell for homes, businesses and shop yards, along with hauling gravel and recycled asphalt.",
+            "Smaller towns have plenty of older asphalt that only needs patching, so we'll tell you plainly whether a repair or new paving makes more sense.",
+        ],
+        "faqs": [
+            ("Is Lovell too far for a small job?",
+             "Call and tell us about it. Small patch jobs can often be scheduled alongside other work in the area."),  # TODO confirm
+            ("Can you lay recycled asphalt on a shop yard in Lovell?",
+             "Yes. Recycled asphalt makes a firm, low-dust yard for trucks and equipment and can be paved over later."),
+            ("Do you patch potholes in parking lots?",
+             "Yes. We cut out the failed area, fix the base and patch it so it holds up."),
+        ],
+    },
+    "riverton": {
+        "intro": [
+            "Quality Asphalt Paving takes asphalt work in Riverton for homeowners and businesses: new driveways, parking lots, overlays and repairs.",
+            "Bigger commercial jobs and long rural drives are where a careful base and good drainage matter most, and that is where we start.",
+        ],
+        "faqs": [
+            ("Do you take commercial paving jobs in Riverton?",
+             "Yes. Call (307) 587-7283 to talk about your lot and set up a free estimate."),
+            ("Can you turn my gravel driveway into asphalt?",
+             "Usually. If the gravel is packed and drains well, it can serve as the base. We check it during the estimate."),
+            ("What should I have ready before the estimate?",
+             "The job location, what you'd like done and a rough size. Length times width in feet is plenty to start."),
+        ],
+    },
+    "lander": {
+        "intro": [
+            "We pave and repair asphalt in Lander: home driveways, private roads into wooded and foothill lots, and business parking areas.",
+            "Hillside drives need the grade and drainage set right before paving, so water runs off instead of cutting under the edges.",
+        ],
+        "faqs": [
+            ("Can you pave a steep or winding driveway near Lander?",
+             "Often, yes. Grade and drainage are the key on a slope, and we'll look at both during the free estimate."),
+            ("Do you fix potholes and broken edges on private roads?",
+             "Yes. We patch failed spots and rebuild crumbling edges on private and shared roads."),
+            ("How do I get a quote for a job in Lander?",
+             "Call (307) 587-7283 or fill out the estimate form below with the location and what you need."),
+        ],
+    },
+}
+
+WORK_REEL = [
+    ("mountain-home-drive", "Long new driveway up to a log home"),
+    ("strip-mall-lot", "Commercial lot, paved and striped"),
+    ("clinic-lot-roller", "Rolling a new lot at a new building"),
+    ("gate-driveway", "Fresh driveway through the front gate"),
+    ("shop-lot-new", "New paving at a metal shop building"),
+    ("roller-mountain-road", "Private road through the valley"),
+    ("dealer-lot-trucks", "Large overlay on a business lot"),
+    ("forest-drive", "Paved drive through the pines"),
+    ("commercial-lot-rolling", "Crew paving a shop lot"),
+]
+
+PROJECT_TYPES = [
+    ("driveway", "New driveway or private road"),
+    ("parking", "Parking lot or commercial"),
+    ("repair", "Repair, patching or overlay"),
+    ("gravel", "Gravel or recycled asphalt"),
+    ("other", "Something else"),
+]
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+E = html.escape
+YEAR = date.today().year
+ASSET_V = date.today().strftime("%Y%m%d")
+
+
+def url(path):
+    return BASE_URL.rstrip("/") + path
+
+
+def tel_link(cls="", label=None):
+    return f'<a class="{cls}" href="tel:{SITE["tel"]}">{E(label or SITE["phone"])}</a>'
+
+
+IMG_INFO = {}
+
+
+def build_images():
+    src = os.path.join(HERE, "images")
+    out = os.path.join(ROOT, "assets", "img")
+    os.makedirs(out, exist_ok=True)
+    for fn in sorted(os.listdir(src)):
+        if not fn.endswith(".jpg"):
+            continue
+        name = fn[:-4]
+        im = Image.open(os.path.join(src, fn)).convert("RGB")
+        w, h = im.size
+        widths = sorted({min(w, 900), min(w, 1600)})
+        made = []
+        for tw in widths:
+            th = round(h * tw / w)
+            r = im.resize((tw, th), Image.LANCZOS) if tw != w else im
+            r.save(os.path.join(out, f"{name}-{tw}.webp"), "WEBP", quality=80, method=6)
+            r.save(os.path.join(out, f"{name}-{tw}.jpg"), "JPEG", quality=82, optimize=True, progressive=True)
+            made.append((tw, th))
+        IMG_INFO[name] = made
+
+
+def pic(name, alt, cls="", sizes="100vw", eager=False):
+    made = IMG_INFO[name]
+    big_w, big_h = made[-1]
+    webp = ", ".join(f"/assets/img/{name}-{w}.webp {w}w" for w, _ in made)
+    jpg = ", ".join(f"/assets/img/{name}-{w}.jpg {w}w" for w, _ in made)
+    load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    return (f'<picture class="{cls}"><source type="image/webp" srcset="{webp}" sizes="{sizes}">'
+            f'<img src="/assets/img/{name}-{made[0][0]}.jpg" srcset="{jpg}" sizes="{sizes}" '
+            f'width="{big_w}" height="{big_h}" alt="{E(alt)}" {load}></picture>')
+
+
+def build_brand_assets():
+    import cairosvg
+    a = os.path.join(ROOT, "assets")
+    os.makedirs(os.path.join(a, "logo"), exist_ok=True)
+    for fn in os.listdir(os.path.join(HERE, "logo")):
+        shutil.copy(os.path.join(HERE, "logo", fn), os.path.join(a, "logo", fn))
+    icon = os.path.join(HERE, "logo", "qap-icon.svg")
+    shutil.copy(icon, os.path.join(ROOT, "favicon.svg"))
+    for size, name in ((180, "apple-touch-icon.png"), (64, "favicon-64.png"), (512, "icon-512.png")):
+        tmp = os.path.join("/tmp", "qap-" + name)
+        cairosvg.svg2png(url=icon, write_to=tmp, output_height=int(size * 0.82))
+        im = Image.open(tmp).convert("RGBA")
+        bg = Image.new("RGBA", (size, size), (255, 255, 255, 255) if size != 64 else (0, 0, 0, 0))
+        bg.paste(im, ((size - im.width) // 2, (size - im.height) // 2), im)
+        bg.save(os.path.join(ROOT if name != "icon-512.png" else a, name))
+    # Social share image: photo with the full logo on a light panel.
+    tmp = "/tmp/qap-logo-og.png"
+    cairosvg.svg2png(url=os.path.join(HERE, "logo", "qap-logo-tag.svg"), write_to=tmp, output_width=470)
+    logo = Image.open(tmp).convert("RGBA")
+    photo = Image.open(os.path.join(HERE, "images", "mountain-home-drive.jpg")).convert("RGB")
+    pw, ph = photo.size
+    tw, th = 1200, 630
+    scale = max(tw / pw, th / ph)
+    photo = photo.resize((round(pw * scale), round(ph * scale)), Image.LANCZOS)
+    left = (photo.width - tw) // 2
+    top = (photo.height - th) // 2
+    og = photo.crop((left, top, left + tw, top + th)).convert("RGBA")
+    panel = Image.new("RGBA", (540, 630), (243, 242, 238, 245))
+    og.paste(panel, (0, 0), panel)
+    og.paste(logo, (35, (630 - logo.height) // 2), logo)
+    og.convert("RGB").save(os.path.join(a, "og-image.jpg"), quality=86)
+
+
+# ---------------------------------------------------------------------------
+# Schema
+# ---------------------------------------------------------------------------
+BIZ_ID = url("/#business")
+
+
+def business_schema():
+    s = {
+        "@context": "https://schema.org",
+        "@type": "GeneralContractor",
+        "@id": BIZ_ID,
+        "name": SITE["legal"],
+        "alternateName": SITE["name"],
+        "slogan": SITE["tagline"],
+        "url": url("/"),
+        "logo": url("/assets/logo/qap-logo-tag.svg"),
+        "image": url("/assets/og-image.jpg"),
+        "telephone": SITE["tel"],
+        "foundingDate": str(SITE["since"]),
+        "description": "Family-owned asphalt paving company: driveways, private roads, parking lots, asphalt repair and overlays, and gravel and recycled asphalt hauling.",
+        "openingHours": SITE["hours_schema"],
+        "priceRange": "Free estimates",
+        "address": {"@type": "PostalAddress", "addressLocality": SITE["city"], "addressRegion": SITE["region"], "addressCountry": "US"},
+        "areaServed": [{"@type": "City", "name": f"{n}, WY"} for _, n, _ in TOWNS],
+        "sameAs": SITE["same_as"],
+        "knowsAbout": ["Asphalt paving", "Asphalt driveways", "Parking lot paving", "Asphalt repair", "Asphalt overlays", "Recycled asphalt millings", "Gravel hauling"],
+    }
+    if SITE["show_address"]:
+        s["address"].update({"streetAddress": SITE["street"], "postalCode": SITE["zip"]})
+    return s
+
+
+def breadcrumb_schema(trail):
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": url(p)} for i, (n, p) in enumerate(trail)
+        ],
+    }
+
+
+def faq_schema(faqs):
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs
+        ],
+    }
+
+
+def service_schema(name, desc, path, area=None):
+    s = {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": name,
+        "serviceType": name,
+        "description": desc,
+        "url": url(path),
+        "provider": {"@id": BIZ_ID},
+    }
+    s["areaServed"] = area or [{"@type": "City", "name": f"{n}, WY"} for _, n, _ in TOWNS]
+    return s
+
+
+def ld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+# ---------------------------------------------------------------------------
+# Page shell
+# ---------------------------------------------------------------------------
+def head(title, desc, path, schemas, og_image="/assets/og-image.jpg"):
+    robots = "noindex, nofollow" if PREVIEW else "index, follow, max-image-preview:large"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{url(path)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{E(SITE['name'])}">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{url(path)}">
+<meta property="og:image" content="{url(og_image)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3F2EE">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Public+Sans:wght@400;600;700&family=Roboto+Slab:wght@700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v={ASSET_V}">
+{''.join(ld(s) for s in schemas)}
+</head>
+"""
+
+
+def nav_html(current):
+    items = "".join(
+        f'<li><a href="/{s["slug"]}/"{" aria-current=\"page\"" if current == s["slug"] else ""}>{E(s["nav"])}</a></li>'
+        for s in SERVICES
+    )
+    items += f'<li><a href="/faq/"{" aria-current=\"page\"" if current == "faq" else ""}>FAQ</a></li>'
+    banner = ('<div class="preview-bar">Preview site for Quality Asphalt Paving. Not live yet.</div>' if PREVIEW else "")
+    return f"""<body>
+<a class="skip" href="#main">Skip to content</a>
+{banner}
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="Quality Asphalt Paving home"><img src="/assets/logo/qap-logo.svg" alt="Quality Asphalt Paving" width="1104" height="427"></a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <ul>{items}</ul>
+    </nav>
+    <div class="header-cta">
+      <a class="header-phone" href="tel:{SITE['tel']}"><span class="sr-only">Call </span>{SITE['phone_vanity']}</a>
+      <a class="btn btn-teal btn-sm" href="#estimate">Free estimate</a>
+    </div>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span><span class="sr-only">Menu</span></button>
+  </div>
+</header>
+<main id="main">
+"""
+
+
+def estimate_section(preset=""):
+    opts = "".join(
+        f'<option value="{v}"{" selected" if v == preset else ""}>{E(l)}</option>' for v, l in PROJECT_TYPES
+    )
+    note = ('<p class="form-note" data-preview>This is a preview, so the form isn\'t connected yet. '
+            f'Until launch, call <a href="tel:{SITE["tel"]}">{SITE["phone"]}</a>.</p>') if PREVIEW else ""
+    # LAUNCH: FORM_ACTION must exist on the server and email FORM_TO.
+    return f"""
+<section class="estimate" id="estimate" aria-labelledby="estimate-h">
+  <div class="wrap estimate-grid">
+    <div class="estimate-copy">
+      <p class="kicker">Free estimates</p>
+      <h2 id="estimate-h">Tell us about your project</h2>
+      <p>Send a few details and we'll set up a time to look at the job. Estimates and project planning are free.</p>
+      <div class="call-card">
+        <span>Rather talk it through?</span>
+        <a class="big-phone" href="tel:{SITE['tel']}">{SITE['phone_vanity']}</a>
+        <span class="muted">{SITE['phone']} · {SITE['hours_text']}</span>
+      </div>
+    </div>
+    <form class="estimate-form" action="{FORM_ACTION}" method="post" data-preview="{str(PREVIEW).lower()}">
+      <div class="field full">
+        <label for="f-type">What kind of project?</label>
+        <select id="f-type" name="project_type" required>{opts}</select>
+      </div>
+      <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
+      <div class="field"><label for="f-email">Email <span class="opt">(optional)</span></label><input id="f-email" name="email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="f-loc">Job location</label><input id="f-loc" name="location" placeholder="Street address or nearest town" required></div>
+      <fieldset class="field full sqft">
+        <legend>Rough size <span class="opt">(optional)</span></legend>
+        <div class="sqft-row">
+          <label><span class="sr-only">Length in feet</span><input inputmode="numeric" name="length_ft" placeholder="Length" data-sq="l"></label>
+          <span aria-hidden="true">×</span>
+          <label><span class="sr-only">Width in feet</span><input inputmode="numeric" name="width_ft" placeholder="Width" data-sq="w"></label>
+          <span class="sqft-out" aria-live="polite" data-sq-out>feet</span>
+        </div>
+      </fieldset>
+      <div class="field full"><label for="f-msg">Anything else we should know?</label><textarea id="f-msg" name="message" rows="4" placeholder="Timeline, access, what's there now"></textarea></div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
+      <div class="full form-foot">
+        <button class="btn btn-teal" type="submit">Send my estimate request</button>
+        {note}
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+</section>
+"""
+
+
+def footer_html():
+    svc = "".join(f'<li><a href="/{s["slug"]}/">{E(s["short"])}</a></li>' for s in SERVICES)
+    towns = "".join(f'<li><a href="/asphalt-paving-{t}-wy/">{n}, WY</a></li>' for t, n, _ in TOWNS)
+    addr = (f'<p>{E(SITE["street"])}<br>{SITE["city"]}, {SITE["region"]} {SITE["zip"]}</p>' if SITE["show_address"] else "")
+    return f"""
+</main>
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="wrap footer-top-inner">
+      <a href="/" class="footer-logo"><img src="/assets/logo/qap-logo-tag.svg" alt="Quality Asphalt Paving, For the road ahead." width="1125" height="486" loading="lazy"></a>
+      <div class="footer-call">
+        <p class="slab">Free estimates and project planning.</p>
+        <a class="btn btn-dark" href="tel:{SITE['tel']}">Call {SITE['phone_vanity']}</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-cols">
+    <div><h2>Services</h2><ul>{svc}</ul></div>
+    <div><h2>Towns we serve</h2><ul>{towns}</ul></div>
+    <div><h2>Company</h2><ul><li><a href="/faq/">FAQ</a></li><li><a href="/#estimate">Free estimate</a></li><li><a href="{SITE['google_reviews']}" rel="noopener" target="_blank">Google reviews</a></li></ul></div>
+    <div><h2>Office hours</h2><p>{SITE['hours_text']}</p>{addr}</div>
+  </div>
+  <div class="wrap footer-trust">
+    <p>{E(SITE['legal'])} · <a href="tel:{SITE['tel']}">{SITE['phone']}</a> · Family owned since {SITE['since']}</p>
+    <p>© {YEAR} {E(SITE['legal'])}</p>
+  </div>
+</footer>
+<div class="mobile-bar">
+  <a href="tel:{SITE['tel']}">Call</a>
+  <a href="#estimate" class="mb-teal">Free estimate</a>
+</div>
+<script src="/assets/site.js?v={ASSET_V}" defer></script>
+</body>
+</html>
+"""
+
+
+def write(path, content):
+    out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/404.html" else os.path.join(ROOT, "404.html")
+    if path == "/":
+        out = os.path.join(ROOT, "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w") as f:
+        f.write(content)
+
+
+def faq_list(faqs, cls="faq-list"):
+    items = "".join(
+        f'<details class="faq-item"><summary><span>{E(q)}</span><i aria-hidden="true"></i></summary><p>{E(a)}</p></details>'
+        for q, a in faqs
+    )
+    return f'<div class="{cls}">{items}</div>'
+
+
+def crumbs(trail):
+    parts = []
+    for i, (n, p) in enumerate(trail):
+        if i == len(trail) - 1:
+            parts.append(f'<span aria-current="page">{E(n)}</span>')
+        else:
+            parts.append(f'<a href="{p}">{E(n)}</a>')
+    return '<nav class="crumbs" aria-label="Breadcrumb">' + '<span class="sep">/</span>'.join(parts) + "</nav>"
+
+
+def reviews_block():
+    slides = "".join(
+        f"""<figure class="review-slide"><div class="stars" aria-label="{r['stars']} out of 5 stars">{'★' * r['stars']}</div>
+<blockquote><p>{E(r['text'])}</p></blockquote><figcaption><strong>{E(r['who'])}</strong><span>{E(r['where'])}</span></figcaption></figure>"""
+        for r in REVIEWS
+    )
+    multi = " is-multi" if len(REVIEWS) > 1 else ""
+    return f"""
+<section class="reviews" aria-labelledby="reviews-h">
+  <div class="wrap reviews-inner">
+    <div class="reviews-head">
+      <p class="kicker">Reviews</p>
+      <h2 id="reviews-h">What customers say</h2>
+      <a class="text-link" href="{SITE['google_reviews']}" target="_blank" rel="noopener">Read our Google reviews</a>
+    </div>
+    <div class="review-carousel{multi}" data-carousel>
+      <div class="review-track" data-track>{slides}</div>
+      <div class="carousel-ctrl"><button type="button" data-prev aria-label="Previous review">←</button><button type="button" data-next aria-label="Next review">→</button></div>
+    </div>
+  </div>
+</section>"""
+
+
+def centerline():
+    return '<div class="centerline" aria-hidden="true"></div>'
+
+
+# ---------------------------------------------------------------------------
+# Pages
+# ---------------------------------------------------------------------------
+def page_home():
+    title = "Asphalt Paving for Homes & Businesses | Quality Asphalt Paving"
+    desc = "Family-owned asphalt paving since 1997: driveways, private roads, parking lots, repairs and overlays, plus gravel and recycled asphalt. Free estimates."
+    years = YEAR - SITE["since"]
+
+    road_rows = ""
+    for i, s in enumerate(SERVICES):
+        side = "left" if i % 2 == 0 else "right"
+        road_rows += f"""
+      <article class="road-stop road-{side}">
+        <a class="stop-photo" href="/{s['slug']}/" tabindex="-1" aria-hidden="true">{pic(s['photo'], s['photo_alt'], sizes='(min-width: 900px) 40vw, 90vw')}</a>
+        <div class="stop-text">
+          <p class="stop-num">0{i + 1}</p>
+          <h3><a href="/{s['slug']}/">{E(s['short'])}</a></h3>
+          <p>{E(s['intro'][0])}</p>
+          <a class="text-link" href="/{s['slug']}/">More about {E(s['nav'].lower())}</a>
+        </div>
+      </article>"""
+
+    tiles = "".join(
+        f'<button type="button" class="pick" data-pick="{v}"><span class="pick-num">0{i + 1}</span><span>{E(l)}</span></button>'
+        for i, (v, l) in enumerate(PROJECT_TYPES)
+    )
+    reel = "".join(
+        f'<figure class="reel-item">{pic(n, cap, sizes="(min-width: 900px) 30vw, 80vw")}<figcaption>{E(cap)}</figcaption></figure>'
+        for n, cap in WORK_REEL
+    )
+
+    body = f"""
+<section class="hero">
+  <div class="hero-photo">{pic('mountain-home-drive', 'Long new asphalt driveway winding up to a log home with mountains behind it', sizes='(min-width: 900px) 62vw, 100vw', eager=True)}</div>
+  <div class="wrap hero-inner">
+    <div class="hero-card">
+      <p class="slab hero-tag">{E(SITE['tagline'])}</p>
+      <h1>Asphalt paving for homes, ranches and businesses</h1>
+      <p class="lead">We're a family-owned paving company. Since {SITE['since']} we've paved driveways, private roads and parking lots, patched what's worn out, and hauled the gravel and recycled asphalt that holds it all up.</p>
+      <div class="btn-row">
+        <a class="btn btn-teal" href="#estimate">Get a free estimate</a>
+        <a class="btn btn-ghost" href="tel:{SITE['tel']}">Call {SITE['phone_vanity']}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="facts" aria-label="Quick facts">
+  <div class="wrap facts-grid">
+    <div class="fact"><strong><span data-count="{years}">{years}</span> years</strong><span>paving, family owned since {SITE['since']}</span></div>
+    <div class="fact"><strong>Free</strong><span>estimates and project planning</span></div>
+    <div class="fact"><strong>Homes &amp; businesses</strong><span>residential and commercial work</span></div>
+  </div>
+</section>
+
+<section class="road-section" aria-labelledby="pave-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">What we do</p>
+      <h2 id="pave-h">From the base up</h2>
+      <p>Good asphalt starts with the ground under it. Whatever the job, we grade it, build the base and make sure water has somewhere to go before we pave.</p>
+    </div>
+    <div class="road-wrap" data-road>
+      <svg class="road-svg" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs><mask id="road-mask" maskUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="1100"><path class="road-draw-mask" pathLength="1" d="M50 0 C 95 120, 5 230, 50 340 S 95 560, 50 670 S 5 880, 50 1000"/></mask></defs>
+        <path class="road-base" d="M50 0 C 95 120, 5 230, 50 340 S 95 560, 50 670 S 5 880, 50 1000"/>
+        <g mask="url(#road-mask)">
+          <path class="road-asphalt" d="M50 0 C 95 120, 5 230, 50 340 S 95 560, 50 670 S 5 880, 50 1000"/>
+          <path class="road-stripe" d="M50 0 C 95 120, 5 230, 50 340 S 95 560, 50 670 S 5 880, 50 1000"/>
+        </g>
+      </svg>
+      {road_rows}
+    </div>
+  </div>
+</section>
+
+<section class="picker" aria-labelledby="pick-h">
+  <div class="wrap picker-inner">
+    <div>
+      <p class="kicker">Start here</p>
+      <h2 id="pick-h">What are you planning?</h2>
+      <p>Pick the closest match and we'll start your estimate request with it.</p>
+    </div>
+    <div class="pick-grid">{tiles}</div>
+  </div>
+</section>
+
+<section class="work" aria-labelledby="work-h">
+  <div class="wrap work-head">
+    <div><p class="kicker">Recent work</p><h2 id="work-h">Jobs we've paved</h2></div>
+    <div class="reel-ctrl"><button type="button" data-reel-prev aria-label="Scroll back">←</button><button type="button" data-reel-next aria-label="Scroll forward">→</button></div>
+  </div>
+  <div class="reel" data-reel tabindex="0" aria-label="Photos of recent paving jobs">{reel}</div>
+</section>
+
+<section class="steps-band" aria-labelledby="steps-h">
+  <div class="wrap">
+    <p class="kicker kicker-light">How a job goes</p>
+    <h2 id="steps-h">Four steps, start to finish</h2>
+    <ol class="steps">
+      <li><span class="step-n">1</span><h3>Free estimate</h3><p>We look at the site, measure, and talk through what you want and what the ground needs.</p></li>
+      <li><span class="step-n">2</span><h3>Grade and base</h3><p>We shape the grade for drainage and build a packed gravel base.</p></li>
+      <li><span class="step-n">3</span><h3>Pave and roll</h3><p>Hot asphalt goes down and gets rolled tight, with clean edges and smooth joins.</p></li>
+      <li><span class="step-n">4</span><h3>Walk-through</h3><p>We clean up, walk the finished job with you and go over when it's ready to use.</p></li>
+    </ol>
+  </div>
+</section>
+
+{reviews_block()}
+
+<section class="about" aria-labelledby="about-h">
+  <div class="wrap about-grid">
+    <div class="about-photo">{pic('crew-convoy-canyon', 'Quality Asphalt Paving dump truck and equipment trailer on the highway', sizes='(min-width: 900px) 45vw, 100vw')}</div>
+    <div>
+      <p class="kicker">About us</p>
+      <h2 id="about-h">Family owned since {SITE['since']}</h2>
+      <p>Quality Asphalt Paving has been paving since {SITE['since']}, for homeowners, ranches and businesses. We take on small patch jobs and full parking lots, and we bring our own trucks and equipment to each one.</p>
+      <p>When you call, we come look at the job, tell you plainly what the surface needs, and put together a plan and a free estimate.</p>
+      <a class="text-link" href="/faq/">Common questions</a>
+    </div>
+  </div>
+</section>
+
+{centerline()}
+{estimate_section()}
+"""
+    schemas = [business_schema(), {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "url": url("/")}]
+    write("/", head(title, desc, "/", schemas) + nav_html("home") + body + footer_html())
+
+
+def page_service(s):
+    path = f"/{s['slug']}/"
+    trail = [("Home", "/"), (s["short"], path)]
+    inc = "".join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in s["includes"])
+    gal = "".join(f'<figure>{pic(n, s["short"] + " job by Quality Asphalt Paving", sizes="(min-width: 900px) 30vw, 90vw")}</figure>' for n in s["gallery"])
+    others = "".join(
+        f'<a class="other-card" href="/{o["slug"]}/"><span>{E(o["short"])}</span><small>{E(o["card"])}</small></a>'
+        for o in SERVICES if o is not s
+    )
+    preset = {"asphalt-driveways": "driveway", "parking-lot-paving": "parking", "asphalt-repair": "repair", "gravel-recycled-asphalt": "gravel"}[s["slug"]]
+    body = f"""
+<section class="page-head">
+  <div class="wrap page-head-grid">
+    <div class="page-head-copy">
+      {crumbs(trail)}
+      <p class="kicker">{E(s['kicker'])}</p>
+      <h1>{E(s['h1'])}</h1>
+      {''.join(f'<p class="lead">{E(p)}</p>' if i == 0 else f'<p>{E(p)}</p>' for i, p in enumerate(s['intro']))}
+      <div class="btn-row"><a class="btn btn-teal" href="#estimate">Get a free estimate</a><a class="btn btn-ghost" href="tel:{SITE['tel']}">Call {SITE['phone_vanity']}</a></div>
+    </div>
+    <div class="page-head-photo">{pic(s['photo'], s['photo_alt'], sizes='(min-width: 900px) 45vw, 100vw', eager=True)}</div>
+  </div>
+</section>
+{centerline()}
+<section class="includes" aria-labelledby="inc-h">
+  <div class="wrap">
+    <h2 id="inc-h">What this covers</h2>
+    <ul class="inc-grid">{inc}</ul>
+  </div>
+</section>
+<section class="gallery" aria-label="Job photos"><div class="wrap gallery-grid">{gal}</div></section>
+<section class="svc-faq" aria-labelledby="sfaq-h">
+  <div class="wrap faq-wrap">
+    <div><p class="kicker">Questions</p><h2 id="sfaq-h">{E(s['short'])} FAQ</h2><a class="text-link" href="/faq/">All questions</a></div>
+    {faq_list(s['faqs'])}
+  </div>
+</section>
+<section class="others" aria-labelledby="oth-h"><div class="wrap"><h2 id="oth-h">Other services</h2><div class="other-grid">{others}</div></div></section>
+{estimate_section(preset)}
+"""
+    schemas = [service_schema(s["short"], s["desc"], path), breadcrumb_schema(trail), faq_schema(s["faqs"])]
+    write(path, head(s["title"], s["desc"], path, schemas, ) + nav_html(s["slug"]) + body + footer_html())
+
+
+def page_town(slug, name, photo):
+    path = f"/asphalt-paving-{slug}-wy/"
+    c = TOWN_COPY[slug]
+    trail = [("Home", "/"), ("FAQ", "/faq/"), (f"Asphalt paving in {name}, WY", path)]
+    title = f"Asphalt Paving in {name}, WY | Quality Asphalt Paving"
+    desc = f"Asphalt paving in {name}, WY: driveways, private roads, parking lots, repairs and recycled asphalt from a family-owned company. Free estimates."
+    svc = "".join(
+        f'<a class="other-card" href="/{s["slug"]}/"><span>{E(s["short"])}</span><small>{E(s["card"])}</small></a>' for s in SERVICES
+    )
+    near = "".join(f'<li><a href="/asphalt-paving-{t}-wy/">{n}, WY</a></li>' for t, n, _ in TOWNS if t != slug)
+    todo = ("\n<!-- TODO: confirm with Landon that Quality Asphalt Paving takes jobs in "
+            f"{name} (outside the counties listed on qap-inc.com). -->") if slug in ("riverton", "lander") else ""
+    body = f"""{todo}
+<section class="town-head">
+  <div class="town-photo">{pic(photo, f'Asphalt paving job by Quality Asphalt Paving', sizes='100vw', eager=True)}</div>
+  <div class="wrap town-head-inner">
+    <div class="town-card">
+      {crumbs(trail)}
+      <h1>Asphalt paving in {name}, WY</h1>
+      {''.join(f'<p>{E(p)}</p>' for p in c['intro'])}
+      <div class="btn-row"><a class="btn btn-teal" href="#estimate">Free estimate</a><a class="btn btn-ghost" href="tel:{SITE['tel']}">{SITE['phone']}</a></div>
+    </div>
+  </div>
+</section>
+<section class="others" aria-labelledby="tsvc-h"><div class="wrap"><h2 id="tsvc-h">Services in {name}</h2><div class="other-grid four">{svc}</div></div></section>
+<!-- TODO (after approval): add local detail for {name}: neighborhoods, past jobs here, photos from local jobs. -->
+<section class="svc-faq" aria-labelledby="tfaq-h">
+  <div class="wrap faq-wrap">
+    <div><p class="kicker">Questions</p><h2 id="tfaq-h">Paving in {name}: questions</h2>
+      <h3 class="near-h">Other towns we serve</h3><ul class="near">{near}</ul></div>
+    {faq_list(c['faqs'])}
+  </div>
+</section>
+{estimate_section()}
+"""
+    area = [{"@type": "City", "name": f"{name}, WY"}]
+    schemas = [service_schema(f"Asphalt paving in {name}, WY", desc, path, area), breadcrumb_schema(trail), faq_schema(c["faqs"])]
+    write(path, head(title, desc, path, schemas) + nav_html("town") + body + footer_html())
+
+
+def page_faq():
+    path = "/faq/"
+    trail = [("Home", "/"), ("FAQ", path)]
+    title = "Asphalt Paving FAQ | Quality Asphalt Paving"
+    desc = "Answers about asphalt driveways, parking lots, repairs, recycled asphalt, free estimates and the towns Quality Asphalt Paving serves."
+    groups = [("General", GENERAL_FAQS)] + [(s["short"], s["faqs"]) for s in SERVICES]
+    all_faqs = [qa for _, g in groups for qa in g]
+    sections = "".join(
+        f'<div class="faq-group"><h2>{E(n)}</h2>{faq_list(g)}</div>' for n, g in groups
+    )
+    towns = "".join(
+        f'<li><a href="/asphalt-paving-{t}-wy/"><span>{n}, WY</span><small>Asphalt paving in {n}</small></a></li>' for t, n, _ in TOWNS
+    )
+    body = f"""
+<section class="faq-head">
+  <div class="wrap">
+    {crumbs(trail)}
+    <h1>Questions about asphalt paving</h1>
+    <p class="lead">Straight answers about driveways, parking lots, repairs and recycled asphalt. If yours isn't here, call {tel_link('', SITE['phone'])}.</p>
+  </div>
+</section>
+<section class="faq-body">
+  <div class="wrap faq-layout">
+    <div>{sections}</div>
+    <aside class="towns-box" aria-labelledby="towns-h">
+      <h2 id="towns-h">Towns we serve</h2>
+      <ul class="town-links">{towns}</ul>
+      <!-- TODO: confirm the full service area with Landon (qap-inc.com lists Park, Big Horn, Washakie and Hot Springs counties). -->
+    </aside>
+  </div>
+</section>
+{estimate_section()}
+"""
+    schemas = [faq_schema(all_faqs), breadcrumb_schema(trail)]
+    write(path, head(title, desc, path, schemas) + nav_html("faq") + body + footer_html())
+
+
+def page_404():
+    cards = "".join(f'<a class="other-card" href="/{s["slug"]}/"><span>{E(s["short"])}</span><small>{E(s["card"])}</small></a>' for s in SERVICES)
+    body = f"""
+<section class="nf">
+  <div class="wrap nf-inner">
+    <p class="kicker">Page not found</p>
+    <h1>This road doesn't go through</h1>
+    <p class="lead">The page you're looking for isn't here. Try one of these, or call us.</p>
+    <div class="btn-row"><a class="btn btn-teal" href="/">Back to home</a><a class="btn btn-ghost" href="tel:{SITE['tel']}">Call {SITE['phone_vanity']}</a></div>
+    <div class="other-grid four">{cards}<a class="other-card" href="/faq/"><span>FAQ</span><small>Answers and the towns we serve.</small></a></div>
+  </div>
+</section>
+"""
+    h = head("Page not found | Quality Asphalt Paving", "This page could not be found.", "/404.html", []).replace(
+        '<meta name="robots" content="index, follow, max-image-preview:large">', '<meta name="robots" content="noindex, follow">')
+    write("/404.html", h + nav_html("404") + body + footer_html())
+
+
+def all_paths():
+    paths = ["/"] + [f"/{s['slug']}/" for s in SERVICES] + ["/faq/"] + [f"/asphalt-paving-{t}-wy/" for t, _, _ in TOWNS]
+    return paths
+
+
+def write_meta_files():
+    today = date.today().isoformat()
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for p in all_paths():
+        sm.append(f"  <url><loc>{url(p)}</loc><lastmod>{today}</lastmod></url>")
+    sm.append("</urlset>")
+    open(os.path.join(ROOT, "sitemap.xml"), "w").write("\n".join(sm) + "\n")
+
+    if PREVIEW:
+        robots = "# Preview site: keep out of search until launch.\nUser-agent: *\nDisallow: /\n"
+    else:
+        robots = f"User-agent: *\nAllow: /\n\nSitemap: {url('/sitemap.xml')}\n"
+    open(os.path.join(ROOT, "robots.txt"), "w").write(robots)
+
+    svc_lines = "\n".join(f"- [{s['short']}]({url('/' + s['slug'] + '/')}): {s['card']}" for s in SERVICES)
+    town_lines = "\n".join(f"- [Asphalt paving in {n}, WY]({url('/asphalt-paving-' + t + '-wy/')})" for t, n, _ in TOWNS)
+    llms = f"""# {SITE['legal']}
+
+> Family-owned asphalt paving company in Wyoming, in business since {SITE['since']}. Residential and commercial paving: driveways, private roads, parking lots, asphalt repair and overlays, and hauling and installing gravel and recycled asphalt (millings). Free estimates and project planning.
+
+- Phone: {SITE['phone']} ({SITE['phone_vanity']})
+- Hours: {SITE['hours_text']}
+- Based in: {SITE['city']}, {SITE['region']}
+
+## Services
+{svc_lines}
+
+## Towns served
+{town_lines}
+
+## More
+- [FAQ]({url('/faq/')})
+"""
+    open(os.path.join(ROOT, "llms.txt"), "w").write(llms)
+
+    noindex = '  Header set X-Robots-Tag "noindex, nofollow"\n' if PREVIEW else ""
+    ht = f"""# Generated by _build/build.py
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+RewriteEngine On
+RewriteCond %{{HTTPS}} off
+RewriteRule ^ https://%{{HTTP_HOST}}%{{REQUEST_URI}} [L,R=301]
+
+# Keep build files and notes private
+RewriteRule ^_build(/|$) - [F,L]
+RewriteRule (^|/)\\. - [F,L]
+<FilesMatch "\\.(md|py)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+{noindex}  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  <FilesMatch "\\.(webp|jpg|png|svg|css|js)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+"""
+    open(os.path.join(ROOT, ".htaccess"), "w").write(ht)
+
+
+def main():
+    a = os.path.join(ROOT, "assets")
+    if os.path.isdir(a):
+        shutil.rmtree(a)
+    os.makedirs(a)
+    build_images()
+    build_brand_assets()
+    shutil.copy(os.path.join(HERE, "site.css"), os.path.join(a, "site.css"))
+    shutil.copy(os.path.join(HERE, "site.js"), os.path.join(a, "site.js"))
+    page_home()
+    for s in SERVICES:
+        page_service(s)
+    for t in TOWNS:
+        page_town(*t)
+    page_faq()
+    page_404()
+    write_meta_files()
+    print("Built", len(all_paths()) + 1, "pages into", ROOT)
+
+
+if __name__ == "__main__":
+    main()

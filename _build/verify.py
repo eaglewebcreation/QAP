@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Checks the built site. Run after build: python3 -I _build/verify.py"""
+import json
+import os
+import re
+import sys
+from html.parser import HTMLParser
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOWNS = ["Cody", "Powell", "Lovell", "Riverton", "Lander"]
+problems = []
+
+
+class Text(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.skip = 0
+        self.parts = []
+        self.in_footer = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style", "footer"):
+            self.skip += 1
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style", "footer") and self.skip:
+            self.skip -= 1
+
+    def handle_data(self, d):
+        if not self.skip:
+            self.parts.append(d)
+
+
+def pages():
+    for dp, _, fs in os.walk(ROOT):
+        if "/.git" in dp or "/_build" in dp or "/assets" in dp:
+            continue
+        for f in fs:
+            if f.endswith(".html"):
+                yield os.path.join(dp, f)
+
+
+def body_text(src):
+    p = Text()
+    p.feed(src)
+    return " ".join(" ".join(p.parts).split())
+
+
+town_texts = {}
+for path in pages():
+    rel = os.path.relpath(path, ROOT)
+    src = open(path).read()
+    title = re.search(r"<title>(.*?)</title>", src).group(1)
+    desc = re.search(r'<meta name="description" content="(.*?)">', src).group(1)
+    if len(desc) > 160:
+        problems.append(f"{rel}: description {len(desc)} chars")
+    if len(title) > 75:
+        problems.append(f"{rel}: title {len(title)} chars")
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', src, re.S):
+        try:
+            json.loads(m.group(1))
+        except ValueError as e:
+            problems.append(f"{rel}: bad JSON-LD {e}")
+    if re.search(r"facebook", body_text(src), re.I):
+        problems.append(f"{rel}: mentions Facebook in page copy")
+    text = body_text(src)
+    is_town = rel.startswith("asphalt-paving-")
+    if not is_town and not rel.startswith("faq"):
+        for t in TOWNS:
+            if t in text or t in title:
+                problems.append(f"{rel}: town name {t} in main content")
+    if is_town:
+        town_texts[rel] = text
+
+# Town pages must share under 25% of their 5-word phrases.
+def grams(t):
+    w = re.findall(r"[a-z0-9']+", t.lower())
+    return {tuple(w[i:i + 5]) for i in range(len(w) - 4)}
+
+# Compare only the unique part: drop shared nav, service cards and form text.
+shared = None
+gs = {k: grams(v) for k, v in town_texts.items()}
+common = set.intersection(*gs.values()) if gs else set()
+keys = sorted(gs)
+for i in range(len(keys)):
+    for j in range(i + 1, len(keys)):
+        a, b = gs[keys[i]] - common, gs[keys[j]] - common
+        if a and b:
+            ov = len(a & b) / min(len(a), len(b))
+            if ov >= 0.25:
+                problems.append(f"town overlap {keys[i]} vs {keys[j]}: {ov:.0%}")
+
+if problems:
+    print("\n".join(problems))
+    sys.exit(1)
+print("verify: OK,", len(list(pages())), "pages")

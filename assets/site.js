@@ -1,0 +1,143 @@
+/* Quality Asphalt Paving site script. No libraries. */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Mobile menu */
+  var toggle = document.querySelector('.nav-toggle');
+  var nav = document.getElementById('main-nav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+
+  /* Winding road draws as you scroll */
+  var road = document.querySelector('[data-road]');
+  if (road) {
+    var mask = road.querySelector('.road-draw-mask');
+    var stops = road.querySelectorAll('.road-stop');
+    if (reduce || !('IntersectionObserver' in window)) {
+      road.classList.add('is-static');
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+      }, { threshold: 0.25 });
+      stops.forEach(function (s) { io.observe(s); });
+      var ticking = false;
+      var draw = function () {
+        ticking = false;
+        var r = road.getBoundingClientRect();
+        var vh = window.innerHeight;
+        var p = (vh * 0.75 - r.top) / r.height;
+        p = Math.max(0, Math.min(1, p));
+        mask.style.strokeDashoffset = String(1 - p);
+      };
+      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
+      window.addEventListener('resize', draw);
+      draw();
+    }
+  }
+
+  /* Count up the years */
+  var counter = document.querySelector('[data-count]');
+  if (counter && !reduce && 'IntersectionObserver' in window) {
+    var end = parseInt(counter.getAttribute('data-count'), 10);
+    var cio = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      cio.disconnect();
+      var t0 = null;
+      var step = function (t) {
+        if (!t0) t0 = t;
+        var k = Math.min(1, (t - t0) / 1200);
+        counter.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      counter.textContent = '0';
+      requestAnimationFrame(step);
+    }, { threshold: 0.6 });
+    cio.observe(counter);
+  }
+
+  /* Project picker fills the form */
+  var form = document.querySelector('.estimate-form');
+  document.querySelectorAll('[data-pick]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var sel = document.getElementById('f-type');
+      if (sel) sel.value = b.getAttribute('data-pick');
+      var target = document.getElementById('estimate');
+      if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (form) { form.classList.remove('flash'); void form.offsetWidth; form.classList.add('flash'); }
+      setTimeout(function () { var n = document.getElementById('f-name'); if (n) n.focus({ preventScroll: true }); }, reduce ? 0 : 650);
+    });
+  });
+
+  /* Square-foot helper */
+  if (form) {
+    var l = form.querySelector('[data-sq="l"]');
+    var w = form.querySelector('[data-sq="w"]');
+    var out = form.querySelector('[data-sq-out]');
+    var calc = function () {
+      var a = parseFloat(l.value), b = parseFloat(w.value);
+      out.textContent = (a > 0 && b > 0) ? 'feet = about ' + Math.round(a * b).toLocaleString() + ' sq ft' : 'feet';
+    };
+    if (l && w && out) { l.addEventListener('input', calc); w.addEventListener('input', calc); }
+
+    form.addEventListener('submit', function (e) {
+      var status = form.querySelector('.form-status');
+      if (form.querySelector('[name="_honey"]').value) { e.preventDefault(); return; }
+      if (form.getAttribute('data-preview') === 'true') {
+        e.preventDefault();
+        if (status) status.textContent = 'Thanks. This preview form is not connected yet, so nothing was sent. Please call (307) 587-7283.';
+      }
+    });
+  }
+
+  /* Work reel: arrows + drag to scroll */
+  var reel = document.querySelector('[data-reel]');
+  if (reel) {
+    var by = function (dir) { reel.scrollBy({ left: dir * reel.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' }); };
+    var p = document.querySelector('[data-reel-prev]');
+    var n = document.querySelector('[data-reel-next]');
+    if (p) p.addEventListener('click', function () { by(-1); });
+    if (n) n.addEventListener('click', function () { by(1); });
+    var down = false, sx = 0, sl = 0, moved = false;
+    reel.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      down = true; moved = false; sx = e.clientX; sl = reel.scrollLeft; reel.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var dx = e.clientX - sx;
+      if (Math.abs(dx) > 4) moved = true;
+      reel.scrollLeft = sl - dx;
+    });
+    window.addEventListener('pointerup', function () { if (down) { down = false; reel.classList.remove('dragging'); } });
+    reel.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { by(1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { by(-1); e.preventDefault(); }
+    });
+  }
+
+  /* Review carousel: swipe and arrows */
+  document.querySelectorAll('[data-carousel]').forEach(function (c) {
+    var track = c.querySelector('[data-track]');
+    var slides = track.children.length;
+    if (slides < 2) return;
+    var i = 0;
+    var go = function (k) { i = (k + slides) % slides; track.style.transform = 'translateX(' + (-100 * i) + '%)'; };
+    c.querySelector('[data-prev]').addEventListener('click', function () { go(i - 1); });
+    c.querySelector('[data-next]').addEventListener('click', function () { go(i + 1); });
+    var x0 = null;
+    track.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+  });
+})();
