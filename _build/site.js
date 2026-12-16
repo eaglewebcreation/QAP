@@ -172,8 +172,8 @@
   var mat = rail.querySelector('.pr-mat');
   var done = rail.querySelector('.pr-done');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* points on the crew drawing, as a share of its 230-unit height */
-  var SCREED = 75 / 230, ROLLER = 30 / 230;
+  /* points on the crew photo, as a share of its height: back of the paver's screed, middle of the roller */
+  var SCREED = 0.39, ROLLER = 0.147;
   var ticking = false;
 
   function place() {
