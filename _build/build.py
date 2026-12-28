@@ -108,7 +108,7 @@ SERVICES = [
         "slug": "asphalt-driveways",
         "nav": "Driveways",
         "short": "Driveways & private roads",
-        "title": "Asphalt Driveways & Private Roads | Quality Asphalt Paving",
+        "title": "Asphalt Driveways in Cody, WY | Quality Asphalt Paving",
         "desc": "New asphalt driveways, private roads and gravel-to-asphalt conversions, with the base and drainage done first. Licensed and insured. Free estimates.",
         "h1": "Asphalt driveways and private roads",
         "kicker": "Residential paving",
@@ -136,6 +136,12 @@ SERVICES = [
              "When we build a driveway from the beginning, we put down 4 to 6 inches of base, then 3 inches of asphalt. On an existing asphalt or gravel drive, most of the time we shape the material that's there and pave on top."),
             ("Can you pave over my gravel driveway?",
              "Most of the time, yes. We shape the gravel that's there and pave on top. We check it during the free estimate and tell you if it needs more gravel or grading first."),
+            ("How long does an asphalt driveway last?",
+             "Up to about 20 years when it's well built and looked after, according to the Colorado Asphalt Pavement Association. Water under the surface, heavy loads and ignored cracks shorten that."),
+            ("What decides the price of a driveway?",
+             "Mostly the size, the condition of the base, how thick the asphalt needs to be, and the site itself: slope, access and distance. We look at it in person, and the estimate is free."),
+            ("How does asphalt do in cold winters?",
+             "It handles cold well as long as water can't sit under it. The damage starts when water gets into a crack, freezes and pushes the surface up, so good drainage and early patching matter most."),
             ("How do I take care of a new driveway?",
              "Keep heavy trucks off the edges, don't turn your wheels while the car is parked in the first weeks, and keep water moving off the surface. We go over it with you when the job is done."),
         ],
@@ -145,7 +151,7 @@ SERVICES = [
         "nav": "Parking Lots",
         "tab": "Commercial",  # menu tab only (Talon, Dec 28); everything else keeps "parking lot"
         "short": "Parking lots & commercial",
-        "title": "Parking Lot & Commercial Asphalt Paving | Quality Asphalt Paving",
+        "title": "Parking Lot Paving in Cody, WY | Quality Asphalt Paving",
         "desc": "Commercial asphalt paving: new parking lots, overlays on worn lots, drainage fixes and patching for shops, offices and dealerships. Free estimates.",
         "h1": "Parking lot and commercial paving",
         "kicker": "Commercial paving",
@@ -172,6 +178,10 @@ SERVICES = [
              "Typically 1 to 2 days. A new lot built from the ground up can take up to a couple of weeks."),
             ("What's the difference between an overlay and a new lot?",
              "An overlay puts a new layer of asphalt over a lot whose base is still solid. If the base has failed, it has to be fixed or replaced first. We'll tell you which one your lot needs."),
+            ("Will asphalt hold up to heavy trucks and equipment?",
+             "Yes, when it's built for them. Heavy loads need a deeper base and thicker asphalt than a car driveway, so tell us the heaviest thing that will use it."),
+            ("Our lot holds water after a storm. Can that be fixed?",
+             "Usually. Standing water means the grade is off or a spot has settled. We find the low area, correct it and repave so the water runs off."),
             ("Do you give written estimates for commercial jobs?",
              "Yes. Estimates are free, and we can put the scope of work and the price in writing. Every commercial job is different, so tell us what you need the estimate to cover."),
         ],
@@ -180,7 +190,7 @@ SERVICES = [
         "slug": "asphalt-repair",
         "nav": "Repair",
         "short": "Repair, patching & overlays",
-        "title": "Asphalt Repair, Pothole Patching & Overlays | Quality Asphalt Paving",
+        "title": "Asphalt Repair in Cody, WY | Quality Asphalt Paving",
         "desc": "Pothole repair, cut-and-patch of failed asphalt and overlays on worn surfaces for driveways, parking lots and private roads. Free estimates.",
         "h1": "Asphalt repair, patching and overlays",
         "kicker": "Repairs",
@@ -203,6 +213,8 @@ SERVICES = [
              "If the trouble is in a few spots and the rest is solid, patching makes sense. If cracks run across most of the surface, an overlay or new pavement usually costs less over time. We'll show you what we see."),
             ("When is the best time of year for asphalt repair?",
              "Asphalt goes down in warm weather, so our paving season typically runs from April to November. You can call any time of year to get on the schedule."),
+            ("Do you take small patch jobs?",
+             "Yes. We do small patch jobs as well as full driveways and parking lots. Tell us the size and location when you call."),
             ("Why do potholes keep coming back?",
              "Most come back because water got under the asphalt. A lasting repair removes the soft area, firms up the base and seals the edges of the patch."),
         ],
@@ -211,7 +223,7 @@ SERVICES = [
         "slug": "gravel-recycled-asphalt",
         "nav": "Gravel & Millings",
         "short": "Gravel & recycled asphalt",
-        "title": "Gravel & Recycled Asphalt Millings | Quality Asphalt Paving",
+        "title": "Gravel & Millings in Cody, WY | Quality Asphalt Paving",
         "desc": "We haul and install gravel and recycled asphalt millings for driveways, yards, lots and ranch roads. A firm, low-dust surface that costs less than paving.",
         "h1": "Gravel and recycled asphalt",
         "kicker": "Hauling and install",
@@ -232,6 +244,8 @@ SERVICES = [
         "faqs": [
             ("What is recycled asphalt?",
              "It's old asphalt that has been ground up. Once it's laid and packed, it binds back together into a firm surface that sheds water and makes less dust than gravel."),
+            ("Which is better, gravel or recycled asphalt?",
+             "It depends on the use. Gravel usually costs the least to put down. Recycled asphalt packs firmer and makes less dust, so it suits drives and yards that see daily traffic."),
             ("Is recycled asphalt a good step before paving?",
              "It can be. A packed recycled asphalt base gives you a solid surface to drive on now and a good base if you pave later."),
             ("Do you deliver material only, or install it too?",
@@ -239,6 +253,96 @@ SERVICES = [
         ],
     },
 ]
+
+# Heading, click-to-open steps and price factors, links inside the text, and comparison tables (Talon, Dec 28: "make the changes").
+# Costs in the tables stay general until Landon checks them.
+DETAILS = {
+    "asphalt-driveways": {
+        "covers": "What our driveway paving covers",
+        "steps_h": "How a driveway job goes",
+        "steps": [
+            ("Look and measure", "We walk the drive with you, check the base and see where the water goes. The estimate is free."),
+            ("Shape the base", "We grade it and pack it, adding gravel or recycled asphalt where it's needed."),
+            ("Pave and roll", "Hot asphalt goes down, gets rolled tight and is finished along the edges."),
+            ("Walk it with you", "We go over the finished drive and tell you when to start driving on it."),
+        ],
+        "price": [
+            ("Size", "Length and width set how much asphalt the job takes."),
+            ("Base", "A packed gravel drive that drains well needs less work than soft ground."),
+            ("Thickness", "Drives that carry trucks or trailers need more asphalt and a deeper base."),
+            ("Site", "Slope, tight turns and distance from our shop all count."),
+        ],
+        "links": [("turn worn gravel drives into asphalt", "gravel-recycled-asphalt"), ("Patching and overlays", "asphalt-repair")],
+    },
+    "parking-lot-paving": {
+        "covers": "What our commercial paving covers",
+        "steps_h": "How a parking lot job goes",
+        "steps": [
+            ("Walk the lot", "We measure, look for soft spots and standing water, and talk through how you use the lot."),
+            ("Plan the work", "If you need to stay open, we go over which sections close and when before work starts."),
+            ("Fix the base and grade", "Failed areas come out, and low spots are corrected."),
+            ("Pave and roll", "New asphalt goes down and gets rolled tight."),
+        ],
+        "price": [
+            ("Overlay or new", "A lot with a solid base can often take an overlay. A failed base has to be rebuilt."),
+            ("Traffic", "Delivery trucks and equipment need thicker asphalt than cars."),
+            ("Drainage", "Correcting low spots adds grading work."),
+            ("Sections", "Working around your business hours can add trips."),
+        ],
+        "links": [("Patching and potholes", "asphalt-repair"), ("Gravel and recycled asphalt", "gravel-recycled-asphalt")],
+    },
+    "asphalt-repair": {
+        "covers": "What our asphalt repair covers",
+        "steps_h": "How a repair goes",
+        "steps": [
+            ("Find the cause", "We check whether it's water, a soft base or age."),
+            ("Cut it out", "The broken area comes out down to solid base."),
+            ("Rebuild and patch", "We firm up the base, then fill and pack new asphalt level with the old."),
+        ],
+        "price": [
+            ("Number of spots", "How many there are, and how far apart."),
+            ("Depth", "How deep the damage goes."),
+            ("Water", "Whether drainage has to be dealt with first."),
+            ("Patch or overlay", "Whether an overlay would now make more sense than more patches."),
+        ],
+        "links": [("businesses", "parking-lot-paving"), ("private roads", "asphalt-driveways")],
+        "table": {
+            "h": "Patch, overlay or replace?",
+            "cols": ["Patch", "Overlay", "Replace"],
+            "rows": [
+                ("When it fits", ["A few bad spots, and the rest is solid", "The surface is worn, but the base is still solid", "The base has failed, or cracks run across most of it"]),
+                ("What we do", ["Cut out and refill the bad areas", "Put a new layer of asphalt on top", "Take it out, rebuild the base and pave new"]),
+                ("Cost", ["Usually the lowest", "Usually in between", "Usually the highest"]),
+            ],
+        },
+    },
+    "gravel-recycled-asphalt": {
+        "covers": "What our gravel and millings work covers",
+        "steps_h": "How a gravel or millings job goes",
+        "steps": [
+            ("Pick the material", "We talk through what will drive on it and what you want to spend."),
+            ("Shape the ground", "We grade it so it drains."),
+            ("Haul, spread and roll", "The material comes in, gets spread and is rolled tight."),
+        ],
+        "price": [
+            ("Area and depth", "These set how many loads it takes."),
+            ("Distance", "How far we haul the material."),
+            ("Grading", "How much shaping the ground needs first."),
+        ],
+        "links": [("equipment lots", "parking-lot-paving"), ("if you decide to pave later", "asphalt-driveways")],
+        "table": {
+            "h": "Gravel, recycled asphalt or new asphalt?",
+            "cols": ["Gravel", "Recycled asphalt", "New asphalt"],
+            "rows": [
+                ("Cost to put in", ["Usually the lowest", "Usually less than new asphalt", "Usually the highest"]),
+                ("Surface", ["Loose", "Packs firm", "Smooth"]),
+                ("Dust", ["The most", "Less than gravel", "Very little"]),
+                ("Upkeep", ["Regrading as it ruts", "Occasional grading", "Patch cracks and holes early"]),
+                ("Good for", ["Long lanes, yards, or a base for later", "Drives, yards and ranch roads", "Home drives and business lots"]),
+            ],
+        },
+    },
+}
 
 GENERAL_FAQS = [
     ("Are estimates free?",
@@ -843,6 +947,7 @@ def estimate_section(preset=""):
       <div class="hp" aria-hidden="true"><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
       <div class="full form-foot">
         <button class="btn btn-teal" type="submit">Send my estimate request</button>
+        <p class="form-note">We only use your details to answer your request.</p>
         {note}
         <p class="form-status" role="status" aria-live="polite"></p>
       </div>
@@ -921,7 +1026,8 @@ def last_changed(path, content):
 
 def write(path, content):
     if path != "/404.html":
-        content = content.replace("__MODIFIED__", last_changed(path, content))
+        day = last_changed(path, content)
+        content = content.replace("__MODIFIED__", day).replace("__UPDATED__", date.fromisoformat(day).strftime("%B %Y"))
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/404.html" else os.path.join(ROOT, "404.html")
     if path == "/":
         out = os.path.join(ROOT, "index.html")
@@ -985,7 +1091,7 @@ def centerline():
 # Pages
 # ---------------------------------------------------------------------------
 def page_home():
-    title = "Asphalt Paving for Homes & Businesses | Quality Asphalt Paving"
+    title = "Asphalt Paving in Cody, WY | Quality Asphalt Paving"
     desc = "Family-owned asphalt paving since 1997: driveways, private roads, parking lots, repairs, gravel and recycled asphalt. Licensed and insured. Free estimates."
     years = YEAR - SITE["since"]
 
@@ -1095,7 +1201,7 @@ def page_home():
     <div>
       <p class="kicker">About us</p>
       <h2 id="about-h">Family owned since {SITE['since']}</h2>
-      <p>Quality Asphalt Paving has been paving since {SITE['since']}, for homeowners, ranches and businesses. We take on small patch jobs and full parking lots, and we bring our own trucks and equipment to each one.</p>
+      <p data-place>Quality Asphalt Paving is a family-owned company based in {SITE['city']}, Wyoming, paving for homeowners, ranches and businesses since {SITE['since']}. We take on small patch jobs and full parking lots, and we bring our own trucks and equipment to each one.</p>
       <p>When you call, we come look at the job, tell you plainly what the surface needs, and put together a plan and a free estimate.</p>
       <a class="text-link" href="/faq/">Common questions</a>
     </div>
@@ -1107,6 +1213,38 @@ def page_home():
 """
     schemas = [business_schema(), website_schema(), page_schema(title, desc, "/", OG_IMAGE, crumb=False)]
     write("/", head(title, desc, "/", schemas, slab=True) + nav_html("home") + body + footer_html())
+
+
+def linked(text, links, used):
+    """Escape the text and turn the first match of each phrase into a link to that service page."""
+    out = E(text)
+    for phrase, slug in links:
+        if phrase not in used and E(phrase) in out:
+            out = out.replace(E(phrase), f'<a href="/{slug}/">{E(phrase)}</a>', 1)
+            used.add(phrase)
+    return out
+
+
+def detail_panels(d):
+    """Job steps and price factors: closed until clicked, but always in the page itself."""
+    steps = "".join(f"<li><strong>{E(a)}</strong><span>{E(b)}</span></li>" for a, b in d["steps"])
+    price = "".join(f"<li><strong>{E(a)}</strong><span>{E(b)}</span></li>" for a, b in d["price"])
+    return (f'<div class="more-grid"><details class="faq-item more-item"><summary><h3>{E(d["steps_h"])}</h3><i aria-hidden="true"></i></summary><ol>{steps}</ol></details>'
+            f'<details class="faq-item more-item"><summary><h3>What affects the price</h3><i aria-hidden="true"></i></summary><ul>{price}</ul></details></div>')
+
+
+def compare_table(t):
+    head_row = "".join(f'<th scope="col" role="columnheader">{E(c)}</th>' for c in t["cols"])
+    rows = "".join(
+        f'<tr role="row"><th scope="row" role="rowheader">{E(n)}</th>' + "".join(f'<td role="cell" data-label="{E(c)}">{E(v)}</td>' for c, v in zip(t["cols"], vals)) + "</tr>"
+        for n, vals in t["rows"])
+    return f"""
+<section class="compare" aria-labelledby="cmp-h">
+  <div class="wrap">
+    <h2 id="cmp-h">{E(t["h"])}</h2>
+    <table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td>{head_row}</tr></thead><tbody role="rowgroup">{rows}</tbody></table>
+  </div>
+</section>"""
 
 
 def job_caption(photo):
@@ -1126,7 +1264,11 @@ def job_schema(photo):
 def page_service(s):
     path = f"/{s['slug']}/"
     trail = [("Home", "/"), (s["short"], path)]
-    inc = "".join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in s["includes"])
+    d = DETAILS[s["slug"]]
+    used = set()
+    intro = "".join(f'<p{" class=\"lead\"" if i == 0 else ""}>{linked(p, d["links"], used)}</p>' for i, p in enumerate(s["intro"]))
+    inc = "".join(f'<li><strong>{linked(a, d["links"], used)}</strong><span>{linked(b, d["links"], used)}</span></li>' for a, b in s["includes"])
+    assert len(used) == len(d["links"]), f"{path}: a link phrase isn't in the text"
     gal = "".join(f'<figure>{pic(n, PHOTO_ALT[n], sizes="(min-width: 900px) 30vw, 90vw")}{job_caption(n)}</figure>' for n in s["gallery"])
     more = "".join(f'<p class="job-note" data-job><strong>We also paved a {E(what[0].lower() + what[1:]).replace(', ', ' in ')}.</strong> {E(d)}</p>' for pg, _, _, what, d in JOBS_NO_PHOTO if pg == s["slug"])
     others = "".join(
@@ -1141,7 +1283,7 @@ def page_service(s):
       {crumbs(trail)}
       <p class="kicker">{E(s['kicker'])}</p>
       <h1>{E(s['h1'])}</h1>
-      {''.join(f'<p class="lead">{E(p)}</p>' if i == 0 else f'<p>{E(p)}</p>' for i, p in enumerate(s['intro']))}
+      {intro}
       <div class="btn-row"><a class="btn btn-teal" href="#estimate">Get a free estimate</a><a class="btn btn-ghost" href="tel:{SITE['tel']}">Call {SITE['phone_vanity']}</a></div>
     </div>
     <figure class="page-head-media"><div class="page-head-photo">{pic(s['photo'], PHOTO_ALT[s['photo']], sizes='(min-width: 900px) 45vw, 100vw', eager=True)}</div>{job_caption(s['photo'])}</figure>
@@ -1150,11 +1292,12 @@ def page_service(s):
 {centerline()}
 <section class="includes" aria-labelledby="inc-h">
   <div class="wrap">
-    <h2 id="inc-h">What this covers</h2>
+    <h2 id="inc-h">{E(d["covers"])}</h2>
     <ul class="inc-grid">{inc}</ul>
+    {detail_panels(d)}
   </div>
 </section>
-<section class="gallery" aria-label="Job photos"><div class="wrap gallery-grid">{gal}</div>{f'<div class="wrap">{more}</div>' if more else ''}</section>
+<section class="gallery" aria-label="Job photos"><div class="wrap gallery-grid">{gal}</div>{f'<div class="wrap">{more}</div>' if more else ''}</section>{compare_table(d["table"]) if "table" in d else ""}
 <section class="svc-faq" aria-labelledby="sfaq-h">
   <div class="wrap faq-wrap">
     <div><p class="kicker">Questions</p><h2 id="sfaq-h">{E(s['short'])} FAQ</h2><a class="text-link" href="/faq/">All questions</a></div>
@@ -1233,6 +1376,7 @@ def page_faq():
     {crumbs(trail)}
     <h1>Questions about asphalt paving</h1>
     <p class="lead">Straight answers about driveways, parking lots, repairs and recycled asphalt. If yours isn't here, call {tel_link('', SITE['phone'])}.</p>
+    <p class="muted">Last updated __UPDATED__.</p>
   </div>
 </section>
 <section class="faq-body">
@@ -1276,6 +1420,11 @@ def all_paths():
     return paths
 
 
+def md_table(t):
+    return (f"\n\n{t['h']}\n\n|  | " + " | ".join(t["cols"]) + " |\n|" + "---|" * (len(t["cols"]) + 1) + "\n"
+            + "\n".join(f"| {n} | " + " | ".join(v) + " |" for n, v in t["rows"]))
+
+
 def write_meta_files():
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for p in all_paths():
@@ -1291,7 +1440,10 @@ def write_meta_files():
 
     town_lines = "\n".join(f"- {c}: " + ", ".join(f"[{n}, WY]({url(p)})" if SHOW_TOWN_PAGES else f"{n}, WY" for n, p in ts) for c, ts in COUNTIES)
     svc_detail = "\n\n".join(
-        f"### [{x['short']}]({url('/' + x['slug'] + '/')})\n" + " ".join(x["intro"]) + "\n" + "\n".join(f"- {n}: {d}" for n, d in x["includes"]) for x in SERVICES)
+        f"### [{x['short']}]({url('/' + x['slug'] + '/')})\n" + " ".join(x["intro"]) + "\n" + "\n".join(f"- {n}: {d}" for n, d in x["includes"])
+        + f"\n\n{DETAILS[x['slug']]['steps_h']}:\n" + "\n".join(f"{i}. {a}: {b}" for i, (a, b) in enumerate(DETAILS[x["slug"]]["steps"], 1))
+        + "\n\nWhat affects the price:\n" + "\n".join(f"- {a}: {b}" for a, b in DETAILS[x["slug"]]["price"])
+        + (md_table(DETAILS[x["slug"]]["table"]) if "table" in DETAILS[x["slug"]] else "") for x in SERVICES)
     qa = "\n\n".join(f"**{q}**\n{a}" for q, a in GENERAL_FAQS + [f for x in SERVICES for f in x["faqs"]])
     jobs = "\n".join(f"- {j[3]}: {j[4]}" for j in list(JOBS.values()) + JOBS_NO_PHOTO)
     updated = max(v["date"] for k, v in LASTMOD.items() if k in all_paths())

@@ -65,11 +65,12 @@ for path in pages():
         problems.append(f"{rel}: mentions Facebook in page copy")
     text = body_text(src)
     is_town = rel.startswith("asphalt-paving-")
-    # job details (marked data-job) may name the town the job is in; nothing else in the main content may
-    text = body_text(re.sub(r"<(figcaption|p)[^>]* data-job>.*?</\1>", " ", src, flags=re.S))
+    # job details and the one place sentence (marked data-job) may name the town the job is in; nothing else in the main content may
+    text = body_text(re.sub(r"<(figcaption|p)[^>]* data-(?:job|place)>.*?</\1>|<title>.*?</title>", " ", src, flags=re.S))
     if not is_town and not rel.startswith("faq"):
         for t in TOWNS:
-            if t in text or t in title:
+            # Talon approved "Cody, WY" in the home and service page titles, and one home page sentence (data-place), on Dec 28
+            if t in text or t in title.replace("in Cody, WY |", "|"):
                 problems.append(f"{rel}: town name {t} in main content")
     if is_town:
         town_texts[rel] = text
@@ -145,7 +146,7 @@ for path, src in srcs.items():
             for q in n["mainEntity"]:
                 if q["name"] not in shown or q["acceptedAnswer"]["text"] not in shown:
                     problems.append(f"{rel}: hidden FAQ differs from the page: {q['name']}")
-    if "__MODIFIED__" in src:
+    if "__MODIFIED__" in src or "__UPDATED__" in src:
         problems.append(f"{rel}: no change date")
     alts = re.findall(r'<img [^>]*src="/assets/img/([\w-]+?)-\d+\.jpg[^>]*? alt="([^"]*)"', src)
     if any(len(a) < 25 for _, a in alts):
