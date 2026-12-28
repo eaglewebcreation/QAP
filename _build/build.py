@@ -466,8 +466,8 @@ def build_images():
         for tw in widths:
             th = round(h * tw / w)
             r = im.resize((tw, th), Image.LANCZOS) if tw != w else im
-            r.save(os.path.join(out, f"{name}-{tw}.webp"), "WEBP", quality=85 if hero else 80, method=6)
-            r.save(os.path.join(out, f"{name}-{tw}.jpg"), "JPEG", quality=88 if hero else 82, optimize=True, progressive=True)
+            r.save(os.path.join(out, f"{name}-{tw}.webp"), "WEBP", quality=(80 if tw > 1600 else 85) if hero else 80, method=6)
+            r.save(os.path.join(out, f"{name}-{tw}.jpg"), "JPEG", quality=(82 if tw > 1600 else 86) if hero else 82, optimize=True, progressive=True)
             made.append((tw, th))
         IMG_INFO[name] = made
 
