@@ -379,7 +379,7 @@ TOWN_COPY = {
 }
 
 WORK_REEL = [
-    ("paver-crew-drive", "Crew paving a long tree-lined drive"),
+    ("mountain-home-drive", "Long new driveway up to a log home"),
     ("medical-campus-lot", "New lot at a large commercial building"),
     ("restaurant-lot-new", "Restaurant lot, freshly paved"),
     ("gated-yard-road", "New paving through a gated shop yard"),
