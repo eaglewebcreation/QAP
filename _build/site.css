@@ -102,7 +102,7 @@ p { margin: 0 0 1em; }
 .hero { position: relative; min-height: 700px; display: flex; align-items: center; overflow: hidden; background: var(--concrete); }
 .hero-media { position: absolute; top: 0; right: 0; bottom: 0; left: max(calc(50% - 102px), 490px); }
 .hero-media picture, .hero-media img { width: 100%; height: 100%; }
-.hero-media img { object-fit: cover; object-position: 9% 50%; }
+.hero-media img { object-fit: cover; object-position: 0 40%; }
 .hero-road { position: absolute; left: 0; top: 0; height: 100%; width: auto; display: block; }
 .hero-road-phone { display: none; }
 .hr-panel { fill: var(--concrete); }
@@ -125,12 +125,14 @@ p { margin: 0 0 1em; }
 .hero-link:hover { border-color: var(--teal); }
 .hero-line { position: relative; height: 44px; background: var(--asphalt) url(/assets/rail/rolled.jpg) 0 0 / 120px; }
 .hero-line::after { content: ""; position: absolute; left: 0; right: 0; top: 19px; height: 6px; background: repeating-linear-gradient(90deg, var(--stripe) 0 58px, transparent 58px 98px); }
-/* Narrow desktops and tablets on their side: the photo column is slim, so frame the paver */
-@media (min-width: 901px) and (max-width: 1180px) { .hero-media img { object-position: 72% 50%; } }
+/* Narrow desktops and tablets on their side: the photo column is slim, so frame the house */
+@media (min-width: 901px) and (max-width: 1180px) { .hero-media img { object-position: 15% 50%; } }
 @media (max-width: 900px) {
   .hero { display: block; min-height: 0; }
   .hero-media { position: relative; left: auto; aspect-ratio: 368 / 278; max-height: 62vh; width: 100%; }
-  .hero-media img { object-position: 50% 0; }
+  /* lifted a little so the lower stretch of driveway clears the road curve */
+  .hero-media { overflow: hidden; }
+  .hero-media img { object-position: 50% 0; transform: translateY(-7%) scale(1.06); }
   .hero-road { top: auto; bottom: 0; width: 100%; height: auto; }
   .hero-road-desktop { display: none; }
   .hero-road-phone { display: block; }

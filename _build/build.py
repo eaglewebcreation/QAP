@@ -856,7 +856,7 @@ def page_home():
 
     body = f"""
 <section class="hero">
-  <div class="hero-media">{pic('paver-crew-drive', 'Paver and dump truck laying new asphalt on a long tree-lined drive', sizes='(min-width: 901px) 62vw, 100vw', eager=True)}{hero_road('desktop')}{hero_road('phone')}</div>
+  <div class="hero-media">{pic('mountain-home-drive', 'Long new asphalt driveway winding up to a log home with mountains behind it', sizes='(min-width: 901px) 62vw, 100vw', eager=True)}{hero_road('desktop')}{hero_road('phone')}</div>
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <h1><span class="hero-small">Asphalt paving and repair since {SITE['since']}</span> <span class="hero-big">For the <br>road ahead.</span></h1>
