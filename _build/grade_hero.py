@@ -1,5 +1,5 @@
 """Color grade only: every pixel keeps its place. Black point, curve, white balance and vibrance, no cropping or retouching.
-Reads images/mountain-home-drive.jpg (kept as is), writes images/mountain-home-drive-hero.jpg for the home page hero."""
+Reads images/mountain-home-drive.jpg (kept as is), First pass. The hero now uses grade_hero_range.py, which builds on this one; run that instead."""
 import os
 import numpy as np
 from PIL import Image
