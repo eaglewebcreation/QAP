@@ -7,7 +7,7 @@ import sys
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOWNS = ["Cody", "Powell", "Lovell", "Riverton", "Lander"]
+TOWNS = ["Cody", "Powell", "Lovell", "Riverton", "Lander", "Worland", "Ten Sleep", "Thermopolis", "Greybull", "Basin"]
 problems = []
 
 

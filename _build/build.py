@@ -58,8 +58,24 @@ TOWNS = [
     ("cody", "Cody", "roller-mountain-road"),
     ("powell", "Powell", "strip-mall-lot"),
     ("lovell", "Lovell", "forest-drive"),
+    # Landon, Dec 28: added Worland, Ten Sleep, Thermopolis and Greybull/Basin. Ten Sleep (about 250
+    # people) is a section on the Worland page, not a thin page of its own.
+    ("greybull-basin", "Greybull and Basin", "commercial-lot-rolling"),
+    ("worland", "Worland", "shop-lot-new"),
+    ("thermopolis", "Thermopolis", "clinic-lot-roller"),
     ("riverton", "Riverton", "dealer-lot-trucks"),
     ("lander", "Lander", "gate-driveway"),
+]
+
+# Towns each page covers (schema), and the county grouping used in the footer, FAQ and llms.txt.
+TOWN_CITIES = {"greybull-basin": ["Greybull", "Basin"], "worland": ["Worland", "Ten Sleep"]}
+COUNTIES = [
+    # county, [(link text, path)]
+    ("Park County", [("Cody", "/asphalt-paving-cody-wy/"), ("Powell", "/asphalt-paving-powell-wy/")]),
+    ("Big Horn County", [("Lovell", "/asphalt-paving-lovell-wy/"), ("Greybull and Basin", "/asphalt-paving-greybull-basin-wy/")]),
+    ("Washakie County", [("Worland", "/asphalt-paving-worland-wy/"), ("Ten Sleep", "/asphalt-paving-worland-wy/#ten-sleep")]),
+    ("Hot Springs County", [("Thermopolis", "/asphalt-paving-thermopolis-wy/")]),
+    ("Fremont County", [("Riverton", "/asphalt-paving-riverton-wy/"), ("Lander", "/asphalt-paving-lander-wy/")]),
 ]
 
 # ---------------------------------------------------------------------------
@@ -87,8 +103,8 @@ SERVICES = [
         "desc": "New asphalt driveways, long private roads and gravel-to-asphalt conversions, with base work done right. Family owned since 1997. Free estimates.",
         "h1": "Asphalt driveways and private roads",
         "kicker": "Residential paving",
-        "photo": "home-driveway-fresh",
-        "photo_alt": "Freshly paved asphalt driveway leading to a log-sided garage",
+        "photo": "log-home-drive",  # Landon, Dec 28: asked for a better lead photo here
+        "photo_alt": "Long new asphalt driveway running up to a log home in the pines",
         "gallery": ["gate-driveway", "forest-drive", "mountain-home-drive"],
         "card": "New driveways, long lanes and gravel-to-asphalt conversions.",
         "intro": [
@@ -221,6 +237,8 @@ GENERAL_FAQS = [
      "Quality Asphalt Paving is family owned and has been paving since 1997."),
     ("Are you licensed and insured?",
      "Yes. Quality Asphalt Paving is licensed and insured."),
+    ("Which towns do you serve?",
+     "Our shop is in Cody. We serve Cody and Powell in Park County; Lovell, Greybull and Basin in Big Horn County; Worland and Ten Sleep in Washakie County; Thermopolis in Hot Springs County; and Riverton and Lander in Fremont County. If your town isn't listed, call and ask."),
     ("What are your office hours?",
      "Monday to Friday, 7 am to 5 pm. Leave a message or send the form after hours and we'll get back to you."),
     ("Do you haul gravel and recycled asphalt?",
@@ -271,6 +289,56 @@ TOWN_COPY = {
              "Yes. Recycled asphalt makes a firm, low-dust yard for trucks and equipment and can be paved over later."),
             ("Do you patch potholes in parking lots?",
              "Yes. We cut out the failed area, fix the base and patch it so it holds up."),
+        ],
+    },
+    "greybull-basin": {
+        "intro": [
+            "Greybull and Basin are neighbors on US 16/20, and we serve both. We pave driveways, shop yards, parking lots and private roads in either town and on the farms between them.",
+            "Bentonite haulers, farm trucks and stock trailers put real weight on a yard or approach, so we plan the base around that traffic first.",
+        ],
+        "faqs": [
+            ("Do you cover both Greybull and Basin?",
+             "Yes, along with the rural property around them in Big Horn County. Send the address with your estimate request and we'll set up a visit."),
+            ("What's a good surface for an equipment yard?",
+             "It depends on the load and the budget. Packed gravel costs the least, recycled asphalt is firmer with less dust, and new asphalt is the smoothest and the easiest to plow."),
+            ("Our approach is breaking up where trucks turn in. Can you repair it?",
+             "Yes. Turning wheels are hard on edges, so we cut back to solid asphalt, rebuild the base in that spot and repave it."),
+        ],
+    },
+    "worland": {
+        "intro": [
+            "We work in Worland and across Washakie County, paving home driveways, business lots, shop yards and farm lanes.",
+            "This is farm country, and loaded beet trucks and tractors are hard on a thin surface. Tell us what will drive on it and we'll plan the base and the asphalt to match.",
+        ],
+        "extra": {
+            "id": "ten-sleep",
+            "h2": "Paving in Ten Sleep",
+            "text": [
+                "Ten Sleep is about 26 miles east of Worland on US 16, and we take jobs there too: driveways, ranch lanes and small business lots.",
+                "For a long ranch lane, recycled asphalt is often a practical first step. It packs firm, keeps the dust down and can be paved over later. Call (307) 587-7283 with the location and a rough length to set up a free estimate.",
+            ],
+        },
+        "faqs": [
+            ("Can asphalt hold up to farm trucks and equipment?",
+             "Yes, when it's built for them. Heavy loads need a deeper base and thicker asphalt than a car driveway, so tell us the heaviest thing that will use it."),
+            ("Do you pave in Ten Sleep too?",
+             "Yes. We take driveways, ranch lanes and business lots in Ten Sleep and along US 16 between there and Worland."),
+            ("Our Worland lot holds water after a storm. Can that be fixed?",
+             "Usually. Standing water means the grade is off or a spot has settled. We find the low area, correct it and repave so the water runs off."),
+        ],
+    },
+    "thermopolis": {
+        "intro": [
+            "We pave and repair asphalt in Thermopolis and around Hot Springs County, from motel and shop parking lots to hillside driveways.",
+            "Visitors come to the hot springs year round, so a business lot here rarely gets a quiet week. We can plan the work in sections and keep part of it open.",
+        ],
+        "faqs": [
+            ("Can our motel or shop stay open while you pave?",
+             "In most cases. We divide the lot so guests and customers still have parking, and we agree on the order with you ahead of time."),
+            ("Will asphalt work on a sloped driveway in Thermopolis?",
+             "Often. The slope, the drainage and the turn at the road all matter, so we look at the site in person before we give you a price."),
+            ("Do you bring your own equipment to Thermopolis?",
+             "Yes. Our shop is in Cody, WY 120 connects the two towns, and we haul our own trucks and paving equipment to the job."),
         ],
     },
     "riverton": {
@@ -416,6 +484,14 @@ def build_brand_assets():
 BIZ_ID = url("/#business")
 
 
+def cities(slug, name):
+    return [{"@type": "City", "name": f"{c}, WY"} for c in TOWN_CITIES.get(slug, [name])]
+
+
+def all_cities():
+    return [c for t, n, _ in TOWNS for c in cities(t, n)]
+
+
 def business_schema():
     s = {
         "@context": "https://schema.org",
@@ -433,7 +509,7 @@ def business_schema():
         "openingHours": SITE["hours_schema"],
         "priceRange": "Free estimates",
         "address": {"@type": "PostalAddress", "addressLocality": SITE["city"], "addressRegion": SITE["region"], "addressCountry": "US"},
-        "areaServed": [{"@type": "City", "name": f"{n}, WY"} for _, n, _ in TOWNS],
+        "areaServed": all_cities() + [{"@type": "AdministrativeArea", "name": f"{c}, WY"} for c, _ in COUNTIES],
         "sameAs": SITE["same_as"],
         "knowsAbout": ["Asphalt paving", "Asphalt driveways", "Parking lot paving", "Asphalt repair", "Asphalt overlays", "Recycled asphalt millings", "Gravel hauling"],
     }
@@ -472,7 +548,7 @@ def service_schema(name, desc, path, area=None):
         "url": url(path),
         "provider": {"@id": BIZ_ID},
     }
-    s["areaServed"] = area or [{"@type": "City", "name": f"{n}, WY"} for _, n, _ in TOWNS]
+    s["areaServed"] = area or all_cities()
     return s
 
 
@@ -616,7 +692,8 @@ SOCIAL = [
 
 def footer_html():
     svc = "".join(f'<li><a href="/{s["slug"]}/">{E(s["short"])}</a></li>' for s in SERVICES)
-    towns = "".join(f'<li><a href="/asphalt-paving-{t}-wy/">{n}, WY</a></li>' for t, n, _ in TOWNS)
+    areas = "".join(
+        f'<li><span>{c}</span><span>' + ", ".join(f'<a href="{p}">{n}</a>' for n, p in ts) + "</span></li>" for c, ts in COUNTIES)
     social = '<div class="footer-social">' + "".join(
         f'<a href="{u}" rel="noopener" target="_blank" aria-label="Quality Asphalt Paving on {n}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{d}</svg></a>'
         for n, u, d in SOCIAL) + '</div>'
@@ -635,7 +712,7 @@ def footer_html():
   </div>
   <div class="wrap footer-cols">
     <div><h2>Services</h2><ul>{svc}</ul></div>
-    <div><h2>Towns we serve</h2><ul>{towns}</ul></div>
+    <div><h2>Areas we serve</h2><ul class="footer-areas">{areas}</ul></div>
     <div><h2>Company</h2><ul><li><a href="/faq/">FAQ</a></li><li><a href="/#estimate">Free estimate</a></li><li><a href="{SITE['google_reviews']}" rel="noopener" target="_blank">Google reviews</a></li></ul>{social}</div>
     <div><h2>Office hours</h2><p>{SITE['hours_text']}</p>{addr}</div>
   </div>
@@ -741,12 +818,12 @@ def page_home():
 
     body = f"""
 <section class="hero">
-  <div class="hero-photo">{pic('mountain-home-drive', 'Long new asphalt driveway winding up to a log home with mountains behind it', sizes='(min-width: 900px) 62vw, 100vw', eager=True)}</div>
+  <div class="hero-photo">{pic('paver-crew-drive', 'Paver and dump truck laying new asphalt on a long tree-lined drive', sizes='(min-width: 900px) 62vw, 100vw', eager=True)}</div>
   <div class="wrap hero-inner">
     <div class="hero-card">
       <p class="slab hero-tag">{E(SITE['tagline'])}</p>
       <h1>Asphalt paving for homes, ranches and businesses</h1>
-      <p class="lead">We're a family-owned paving company. Since {SITE['since']} we've paved driveways, private roads and parking lots, patched what's worn out, and hauled the gravel and recycled asphalt that holds it all up.</p>
+      <p class="lead">Family-owned and operated since {SITE['since']}, we provide professional asphalt paving and repair for driveways, private roads and parking lots. We also haul the gravel and recycled asphalt that form a strong foundation for lasting work.</p>
       <div class="btn-row">
         <a class="btn btn-teal" href="#estimate">Get a free estimate</a>
         <a class="btn btn-ghost" href="tel:{SITE['tel']}">Call {SITE['phone_vanity']}</a>
@@ -892,6 +969,9 @@ def page_town(slug, name, photo):
         f'<a class="other-card" href="/{s["slug"]}/"><span>{E(s["short"])}</span><small>{E(s["card"])}</small></a>' for s in SERVICES
     )
     near = "".join(f'<li><a href="/asphalt-paving-{t}-wy/">{n}, WY</a></li>' for t, n, _ in TOWNS if t != slug)
+    x = c.get("extra")
+    extra = (f'<section class="town-extra" id="{x["id"]}" aria-labelledby="{x["id"]}-h"><div class="wrap"><h2 id="{x["id"]}-h">{E(x["h2"])}</h2>'
+             + "".join(f"<p>{E(p)}</p>" for p in x["text"]) + "</div></section>") if x else ""
     body = f"""
 <section class="town-head">
   <div class="town-photo">{pic(photo, f'Asphalt paving job by Quality Asphalt Paving', sizes='100vw', eager=True)}</div>
@@ -906,6 +986,7 @@ def page_town(slug, name, photo):
 </section>
 <section class="others" aria-labelledby="tsvc-h"><div class="wrap"><h2 id="tsvc-h">Services in {name}</h2><div class="other-grid four">{svc}</div></div></section>
 <!-- TODO (after approval): add local detail for {name}: neighborhoods, past jobs here, photos from local jobs. -->
+{extra}
 <section class="svc-faq" aria-labelledby="tfaq-h">
   <div class="wrap faq-wrap">
     <div><p class="kicker">Questions</p><h2 id="tfaq-h">Paving in {name}: questions</h2>
@@ -915,7 +996,7 @@ def page_town(slug, name, photo):
 </section>
 {estimate_section()}
 """
-    area = [{"@type": "City", "name": f"{name}, WY"}]
+    area = cities(slug, name)
     schemas = [service_schema(f"Asphalt paving in {name}, WY", desc, path, area), breadcrumb_schema(trail), faq_schema(c["faqs"])]
     write(path, head(title, desc, path, schemas) + nav_html("town") + body + footer_html())
 
@@ -931,8 +1012,8 @@ def page_faq():
         f'<div class="faq-group"><h2>{E(n)}</h2>{faq_list(g)}</div>' for n, g in groups
     )
     towns = "".join(
-        f'<li><a href="/asphalt-paving-{t}-wy/"><span>{n}, WY</span><small>Asphalt paving in {n}</small></a></li>' for t, n, _ in TOWNS
-    )
+        f'<h3>{c}</h3><ul class="town-links">' + "".join(f'<li><a href="{p}"><span>{n}</span></a></li>' for n, p in ts) + "</ul>"
+        for c, ts in COUNTIES)
     body = f"""
 <section class="faq-head">
   <div class="wrap">
@@ -945,8 +1026,8 @@ def page_faq():
   <div class="wrap faq-layout">
     <div>{sections}</div>
     <aside class="towns-box" aria-labelledby="towns-h">
-      <h2 id="towns-h">Towns we serve</h2>
-      <ul class="town-links">{towns}</ul>
+      <h2 id="towns-h">Areas we serve</h2>
+      {towns}
     </aside>
   </div>
 </section>
@@ -994,7 +1075,7 @@ def write_meta_files():
     open(os.path.join(ROOT, "robots.txt"), "w").write(robots)
 
     svc_lines = "\n".join(f"- [{s['short']}]({url('/' + s['slug'] + '/')}): {s['card']}" for s in SERVICES)
-    town_lines = "\n".join(f"- [Asphalt paving in {n}, WY]({url('/asphalt-paving-' + t + '-wy/')})" for t, n, _ in TOWNS)
+    town_lines = "\n".join(f"- {c}: " + ", ".join(f"[{n}, WY]({url(p)})" for n, p in ts) for c, ts in COUNTIES)
     llms = f"""# {SITE['legal']}
 
 > Family-owned asphalt paving company in Wyoming, in business since {SITE['since']}. Residential and commercial paving: driveways, private roads, parking lots, asphalt repair and overlays, and hauling and installing gravel and recycled asphalt (millings). Free estimates and project planning.
@@ -1007,7 +1088,7 @@ def write_meta_files():
 ## Services
 {svc_lines}
 
-## Towns served
+## Areas served
 {town_lines}
 
 ## More
