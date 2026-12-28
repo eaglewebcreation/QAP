@@ -7,7 +7,7 @@ import sys
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOWNS = ["Cody", "Powell", "Lovell", "Riverton", "Lander", "Worland", "Ten Sleep", "Thermopolis", "Greybull", "Basin"]
+TOWNS = ["Cody", "Powell", "Lovell", "Riverton", "Lander", "Worland", "Ten Sleep", "Thermopolis", "Greybull", "Basin", "Wapiti"]
 problems = []
 
 
@@ -65,6 +65,8 @@ for path in pages():
         problems.append(f"{rel}: mentions Facebook in page copy")
     text = body_text(src)
     is_town = rel.startswith("asphalt-paving-")
+    # job details (marked data-job) may name the town the job is in; nothing else in the main content may
+    text = body_text(re.sub(r"<(figcaption|p)[^>]* data-job>.*?</\1>", " ", src, flags=re.S))
     if not is_town and not rel.startswith("faq"):
         for t in TOWNS:
             if t in text or t in title:

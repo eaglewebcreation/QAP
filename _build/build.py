@@ -113,7 +113,7 @@ SERVICES = [
         "h1": "Asphalt driveways and private roads",
         "kicker": "Residential paving",
         "photo": "gate-drive-wide",  # Talon's pick, Dec 28 (gate-driveway cropped above the cones)
-        "gallery": ["log-home-drive", "forest-drive", "mountain-home-drive"],
+        "gallery": ["mountain-home-drive", "log-home-drive", "forest-drive"],
         "card": "New driveways, long lanes and gravel-to-asphalt conversions.",
         "intro": [
             "A new asphalt driveway changes how a place looks and how it works every day. We pave new driveways, long ranch and cabin roads, and turn worn gravel drives into asphalt.",
@@ -129,9 +129,13 @@ SERVICES = [
         ],
         "faqs": [
             ("How soon can I drive on a new asphalt driveway?",
-             "You can usually walk on it the next day and drive on it after a few days, longer in hot weather. We'll give you the exact time for your job."),  # TODO confirm
+             "You can usually walk on it the next day and drive on it after a few days. It depends on the temperature, and many times you can drive on it the next day. We'll tell you what to expect for your job."),
+            ("How long does it take to pave a driveway?",
+             "Typically 1 to 2 days, depending on the size. We do the prep first, then pave."),
+            ("How thick is a new asphalt driveway?",
+             "When we build a driveway from the beginning, we put down 4 to 6 inches of base, then 3 inches of asphalt. On an existing asphalt or gravel drive, most of the time we shape the material that's there and pave on top."),
             ("Can you pave over my gravel driveway?",
-             "Often, yes. A gravel drive that is packed and drains well can be a good base. We check it during the free estimate and tell you if it needs more gravel or grading first."),
+             "Most of the time, yes. We shape the gravel that's there and pave on top. We check it during the free estimate and tell you if it needs more gravel or grading first."),
             ("How do I take care of a new driveway?",
              "Keep heavy trucks off the edges, don't turn your wheels while the car is parked in the first weeks, and keep water moving off the surface. We go over it with you when the job is done."),
         ],
@@ -150,7 +154,7 @@ SERVICES = [
         "card": "New lots, overlays and drainage fixes for businesses.",
         "intro": [
             "Your parking lot is the first thing customers drive on. We pave new lots at new buildings and put new surfaces on worn ones, for shops, offices, clinics, churches and dealerships.",
-            "Before we start, we walk the lot with you and plan which sections close when, so you know what to expect each day.",  # TODO confirm phasing
+            "Before we start, we walk the lot with you and plan which sections close when, so you know what to expect each day.",
         ],
         "includes": [
             ("New commercial lots", "Base, grade and paving at new buildings."),
@@ -163,11 +167,13 @@ SERVICES = [
         ],
         "faqs": [
             ("Can you pave our lot in sections so we can stay open?",
-             "In most cases, yes. We split the work so part of the lot stays usable, and we go over the schedule with you before we start."),  # TODO confirm
+             "Yes. We can split the work so part of the lot stays usable. Every lot is different, so we go over the schedule with you before we start."),
+            ("How long does it take to pave a parking lot?",
+             "Typically 1 to 2 days. A new lot built from the ground up can take up to a couple of weeks."),
             ("What's the difference between an overlay and a new lot?",
              "An overlay puts a new layer of asphalt over a lot whose base is still solid. If the base has failed, it has to be fixed or replaced first. We'll tell you which one your lot needs."),
             ("Do you give written estimates for commercial jobs?",
-             "Yes. Estimates are free, and we put the scope of work and the price in writing."),  # TODO confirm
+             "Yes. Estimates are free, and we can put the scope of work and the price in writing. Every commercial job is different, so tell us what you need the estimate to cover."),
         ],
     },
     {
@@ -196,7 +202,7 @@ SERVICES = [
             ("Should I patch, or do I need a whole new surface?",
              "If the trouble is in a few spots and the rest is solid, patching makes sense. If cracks run across most of the surface, an overlay or new pavement usually costs less over time. We'll show you what we see."),
             ("When is the best time of year for asphalt repair?",
-             "Asphalt goes down in warm weather, so most paving and patching happens from spring through fall. You can call any time of year to get on the schedule."),  # TODO confirm season
+             "Asphalt goes down in warm weather, so our paving season typically runs from April to November. You can call any time of year to get on the schedule."),
             ("Why do potholes keep coming back?",
              "Most come back because water got under the asphalt. A lasting repair removes the soft area, firms up the base and seals the edges of the patch."),
         ],
@@ -229,7 +235,7 @@ SERVICES = [
             ("Is recycled asphalt a good step before paving?",
              "It can be. A packed recycled asphalt base gives you a solid surface to drive on now and a good base if you pave later."),
             ("Do you deliver material only, or install it too?",
-             "We haul and install. If you only need material delivered, ask when you call for your estimate."),  # TODO confirm delivery-only
+             "We do both. We haul and install, and depending on the job we can deliver gravel or millings without installing it. Ask when you call for your estimate."),
         ],
     },
 ]
@@ -243,6 +249,10 @@ GENERAL_FAQS = [
      "Quality Asphalt Paving is family owned and has been paving since 1997."),
     ("Are you licensed and insured?",
      "Yes. Quality Asphalt Paving is licensed and insured."),
+    ("Do you offer a warranty?",
+     "Yes. We offer a 1 year warranty on our work."),
+    ("When do you pave, and how far ahead should I book?",
+     "Our paving season typically runs from April to November. Jobs are usually booked first come, first served, so how far ahead you need to call varies."),
     ("Which towns do you serve?",
      "Our shop is in Cody. We serve Cody and Powell in Park County; Lovell, Greybull and Basin in Big Horn County; Worland and Ten Sleep in Washakie County; Thermopolis in Hot Springs County; and Riverton and Lander in Fremont County. If your town isn't listed, call and ask."),
     ("What are your office hours?",
@@ -389,7 +399,7 @@ PHOTO_ALT = {
     "gate-driveway": "New asphalt driveway through a log gate, with traffic cones where it meets the road",
     "gated-yard-road": "New asphalt road through a chain-link gate into a yard with metal buildings",
     "log-home-drive": "Straight new asphalt driveway running up to a log home below a wooded hill",
-    "medical-campus-lot": "New asphalt parking lot with curbed islands at a large commercial building",
+    "medical-campus-lot": "New asphalt parking lot with curbed islands at a hospital",
     "mountain-home-drive": "Long asphalt driveway winding up a hillside to a log home, with mountains behind",
     "paver-crew-drive": "Two crew members beside a paver laying new asphalt on a tree-lined private road",
     "restaurant-lot-new": "New asphalt parking lot in front of a wood-sided restaurant",
@@ -398,9 +408,21 @@ PHOTO_ALT = {
     "strip-mall-lot": "Finished asphalt parking lot at a row of storefronts below a rocky bluff",
 }
 
+# Real jobs, from Landon's email of Dec 28 2026. Sizes and tons are his rough figures. Town names are allowed here only.
+JOBS = {
+    # photo: (page, town, year or None, what it is, details)
+    "mountain-home-drive": ("asphalt-driveways", "Wapiti", 2015, "Driveway in Wapiti, 2015", "About 14,000 sq ft, 3 inches of asphalt, roughly 250 tons."),
+    "medical-campus-lot": ("parking-lot-paving", "Riverton", 2026, "Hospital parking lot in Riverton, 2026", "About 56,000 sq ft, 3 inches of asphalt, roughly 1,000 tons."),
+    "downtown-lot-overlay": ("asphalt-repair", "Powell", None, "Parking lot overlay in Powell", "About 8,500 sq ft, 1.5 inches of new asphalt, roughly 90 tons."),
+}
+# Landon called this one "Driveway photo", which could be the log gate photo or the one it replaced. No photo tied to it until he says.
+JOBS_NO_PHOTO = [
+    ("asphalt-driveways", "Cody", 2023, "Driveway in Cody, 2023", "About 8,400 sq ft, 3 inches of asphalt, roughly 150 tons."),
+]
+
 WORK_REEL = [
     ("paver-crew-drive", "Crew paving a long tree-lined drive"),
-    ("medical-campus-lot", "New lot at a large commercial building"),
+    ("medical-campus-lot", "Hospital parking lot in Riverton, 2026: about 56,000 sq ft"),
     ("restaurant-lot-new", "Restaurant lot, freshly paved"),
     ("gated-yard-road", "New paving through a gated shop yard"),
     ("strip-mall-lot", "Commercial lot, freshly paved"),
@@ -792,7 +814,7 @@ def estimate_section(preset=""):
     <div class="estimate-copy">
       <p class="kicker">Free estimates</p>
       <h2 id="estimate-h">Tell us about your project</h2>
-      <p>Send a few details and we'll set up a time to look at the job. Estimates and project planning are free.</p>
+      <p>Send a few details and we'll set up a time to look at the job. Estimates and project planning are free, and we offer a 1 year warranty on our work.</p>
       <div class="call-card">
         <span>Rather talk it through?</span>
         <a class="big-phone" href="tel:{SITE['tel']}">{SITE['phone_vanity']}</a>
@@ -986,7 +1008,7 @@ def page_home():
         for i, (v, l) in enumerate(PROJECT_TYPES)
     )
     reel = "".join(
-        f'<figure class="reel-item">{pic(n, PHOTO_ALT[n], sizes="(min-width: 900px) 30vw, 80vw")}<figcaption>{E(cap)}</figcaption></figure>'
+        f'<figure class="reel-item">{pic(n, PHOTO_ALT[n], sizes="(min-width: 900px) 30vw, 80vw")}<figcaption{" data-job" if n in JOBS else ""}>{E(cap)}</figcaption></figure>'
         for n, cap in WORK_REEL
     )
 
@@ -1087,11 +1109,26 @@ def page_home():
     write("/", head(title, desc, "/", schemas, slab=True) + nav_html("home") + body + footer_html())
 
 
+def job_caption(photo):
+    if photo not in JOBS:
+        return ""
+    _, _, _, what, details = JOBS[photo]
+    return f'<figcaption class="job-note" data-job><strong>{E(what)}.</strong> {E(details)}</figcaption>'
+
+
+def job_schema(photo):
+    """A job photo with its caption and town, so the picture, the place and the company belong together."""
+    _, town, _, what, details = JOBS[photo]
+    return {"@type": "ImageObject", "@id": url(big_photo(photo)), "contentUrl": url(big_photo(photo)), "caption": f"{what}. {details}",
+            "contentLocation": {"@type": "Place", "name": f"{town}, Wyoming"}, "creditText": SITE["name"], "creator": {"@id": BIZ_ID}}
+
+
 def page_service(s):
     path = f"/{s['slug']}/"
     trail = [("Home", "/"), (s["short"], path)]
     inc = "".join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in s["includes"])
-    gal = "".join(f'<figure>{pic(n, PHOTO_ALT[n], sizes="(min-width: 900px) 30vw, 90vw")}</figure>' for n in s["gallery"])
+    gal = "".join(f'<figure>{pic(n, PHOTO_ALT[n], sizes="(min-width: 900px) 30vw, 90vw")}{job_caption(n)}</figure>' for n in s["gallery"])
+    more = "".join(f'<p class="job-note" data-job><strong>We also paved a {E(what[0].lower() + what[1:]).replace(', ', ' in ')}.</strong> {E(d)}</p>' for pg, _, _, what, d in JOBS_NO_PHOTO if pg == s["slug"])
     others = "".join(
         f'<a class="other-card" href="/{o["slug"]}/"><span>{E(o["short"])}</span><small>{E(o["card"])}</small></a>'
         for o in SERVICES if o is not s
@@ -1107,7 +1144,7 @@ def page_service(s):
       {''.join(f'<p class="lead">{E(p)}</p>' if i == 0 else f'<p>{E(p)}</p>' for i, p in enumerate(s['intro']))}
       <div class="btn-row"><a class="btn btn-teal" href="#estimate">Get a free estimate</a><a class="btn btn-ghost" href="tel:{SITE['tel']}">Call {SITE['phone_vanity']}</a></div>
     </div>
-    <div class="page-head-photo">{pic(s['photo'], PHOTO_ALT[s['photo']], sizes='(min-width: 900px) 45vw, 100vw', eager=True)}</div>
+    <figure class="page-head-media"><div class="page-head-photo">{pic(s['photo'], PHOTO_ALT[s['photo']], sizes='(min-width: 900px) 45vw, 100vw', eager=True)}</div>{job_caption(s['photo'])}</figure>
   </div>
 </section>
 {centerline()}
@@ -1117,7 +1154,7 @@ def page_service(s):
     <ul class="inc-grid">{inc}</ul>
   </div>
 </section>
-<section class="gallery" aria-label="Job photos"><div class="wrap gallery-grid">{gal}</div></section>
+<section class="gallery" aria-label="Job photos"><div class="wrap gallery-grid">{gal}</div>{f'<div class="wrap">{more}</div>' if more else ''}</section>
 <section class="svc-faq" aria-labelledby="sfaq-h">
   <div class="wrap faq-wrap">
     <div><p class="kicker">Questions</p><h2 id="sfaq-h">{E(s['short'])} FAQ</h2><a class="text-link" href="/faq/">All questions</a></div>
@@ -1130,6 +1167,7 @@ def page_service(s):
     photo = big_photo(s["photo"])
     schemas = [business_schema(), website_schema(), page_schema(s["title"], s["desc"], path, photo, about=service_id(s)),
                service_schema(s["short"], s["desc"], path, image=photo, includes=s["includes"]), breadcrumb_schema(trail), faq_schema(s["faqs"], path)]
+    schemas += [job_schema(n) for n in [s["photo"]] + s["gallery"] if n in JOBS]
     write(path, head(s["title"], s["desc"], path, schemas, ) + nav_html(s["slug"]) + body + footer_html())
 
 
@@ -1255,6 +1293,7 @@ def write_meta_files():
     svc_detail = "\n\n".join(
         f"### [{x['short']}]({url('/' + x['slug'] + '/')})\n" + " ".join(x["intro"]) + "\n" + "\n".join(f"- {n}: {d}" for n, d in x["includes"]) for x in SERVICES)
     qa = "\n\n".join(f"**{q}**\n{a}" for q, a in GENERAL_FAQS + [f for x in SERVICES for f in x["faqs"]])
+    jobs = "\n".join(f"- {j[3]}: {j[4]}" for j in list(JOBS.values()) + JOBS_NO_PHOTO)
     updated = max(v["date"] for k, v in LASTMOD.items() if k in all_paths())
     llms = f"""# {SITE['name']}
 
@@ -1264,6 +1303,8 @@ def write_meta_files():
 - Phone: {SITE['phone']} (also written {SITE['phone_vanity']})
 - Address: {SITE['street']}, {SITE['city']}, {SITE['region']} {SITE['zip']}
 - Office hours: {SITE['hours_text']}
+- Paving season: typically April to November
+- Warranty: 1 year
 - Free estimates: call, or send the form at {url('/#estimate')}
 - Last updated: {updated}
 
@@ -1273,6 +1314,10 @@ def write_meta_files():
 
 ## Areas served
 {town_lines}
+
+## Jobs we've paved
+
+{jobs}
 
 ## Questions and answers
 

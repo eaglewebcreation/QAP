@@ -290,9 +290,13 @@ p { margin: 0 0 1em; }
 .crumbs .sep { margin: 0 8px; opacity: .6; }
 .page-head { padding: 50px 0 70px; }
 .page-head-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+.page-head-media { margin: 0; }
+.job-note { font-size: .95rem; line-height: 1.45; color: var(--gray-2); margin: 12px 0 0; }
+.job-note strong { color: var(--asphalt); }
+.gallery p.job-note { margin-top: 22px; }
 .page-head-photo { border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); max-height: 600px; }
 .page-head-photo img { width: 100%; height: 100%; max-height: 600px; object-fit: cover; }
-@media (max-width: 900px) { .page-head-grid { grid-template-columns: 1fr; gap: 30px; } .page-head { padding: 30px 0 50px; } .page-head-photo { order: -1; max-height: 340px; } .page-head-photo img { max-height: 340px; } }
+@media (max-width: 900px) { .page-head-grid { grid-template-columns: 1fr; gap: 30px; } .page-head { padding: 30px 0 50px; } .page-head-media { order: -1; } .page-head-photo { max-height: 340px; } .page-head-photo img { max-height: 340px; } }
 .includes { padding: 80px 0 40px; }
 .inc-grid { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .inc-grid li { background: #fff; padding: 22px 24px; border-radius: var(--r); border: 1px solid var(--curb); display: grid; gap: 6px; position: relative; }
@@ -303,7 +307,8 @@ p { margin: 0 0 1em; }
 @media (max-width: 560px) { .inc-grid { grid-template-columns: 1fr; } }
 .gallery { padding: 40px 0; }
 .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.gallery-grid figure { margin: 0; border-radius: var(--r); overflow: hidden; aspect-ratio: 4 / 3; }
+.gallery-grid figure { margin: 0; }
+.gallery-grid picture { border-radius: var(--r); overflow: hidden; aspect-ratio: 4 / 3; }
 .gallery-grid img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 700px) { .gallery-grid { grid-template-columns: 1fr 1fr; } .gallery-grid figure:first-child { grid-column: 1 / -1; } }
 .svc-faq { padding: 70px 0; }
