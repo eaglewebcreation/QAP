@@ -105,9 +105,9 @@ SERVICES = [
         "desc": "New asphalt driveways, long private roads and gravel-to-asphalt conversions, with base work done right. Family owned since 1997. Free estimates.",
         "h1": "Asphalt driveways and private roads",
         "kicker": "Residential paving",
-        "photo": "log-home-drive",  # Landon, Dec 28: asked for a better lead photo here
-        "photo_alt": "Long new asphalt driveway running up to a log home in the pines",
-        "gallery": ["gate-driveway", "forest-drive", "mountain-home-drive"],
+        "photo": "gate-drive-wide",  # Talon's pick, Dec 28 (gate-driveway cropped above the cones)
+        "photo_alt": "New asphalt driveway through a log gate, curving up to a home and garage",
+        "gallery": ["log-home-drive", "forest-drive", "mountain-home-drive"],
         "card": "New driveways, long lanes and gravel-to-asphalt conversions.",
         "intro": [
             "A new asphalt driveway changes how a place looks and how it works every day. We pave new driveways, long ranch and cabin roads, and turn worn gravel drives into asphalt.",
@@ -856,7 +856,7 @@ def page_home():
 
     body = f"""
 <section class="hero">
-  <div class="hero-media">{pic('mountain-home-drive', 'Long new asphalt driveway winding up to a log home with mountains behind it', sizes='(min-width: 901px) 62vw, 100vw', eager=True)}{hero_road('desktop')}{hero_road('phone')}</div>
+  <div class="hero-media">{pic('mountain-home-drive-hero', 'Long new asphalt driveway winding up to a log home with mountains behind it', sizes='(min-width: 901px) 62vw, 100vw', eager=True)}{hero_road('desktop')}{hero_road('phone')}</div>
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <h1><span class="hero-small">Asphalt paving and repair since {SITE['since']}</span> <span class="hero-big">For the <br>road ahead.</span></h1>
