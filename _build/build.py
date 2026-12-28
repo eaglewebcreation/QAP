@@ -133,6 +133,7 @@ SERVICES = [
     {
         "slug": "parking-lot-paving",
         "nav": "Parking Lots",
+        "tab": "Commercial",  # menu tab only (Talon, Dec 28); everything else keeps "parking lot"
         "short": "Parking lots & commercial",
         "title": "Parking Lot & Commercial Asphalt Paving | Quality Asphalt Paving",
         "desc": "Commercial asphalt paving: new parking lots, overlays on worn lots, drainage fixes and patching for shops, offices and dealerships. Free estimates.",
@@ -625,7 +626,7 @@ def head(title, desc, path, schemas, og_image="/assets/og-image.jpg"):
 
 def nav_html(current):
     items = "".join(
-        f'<li><a href="/{s["slug"]}/"{" aria-current=\"page\"" if current == s["slug"] else ""}>{E(s["nav"])}</a></li>'
+        f'<li><a href="/{s["slug"]}/"{" aria-current=\"page\"" if current == s["slug"] else ""}>{E(s.get("tab", s["nav"]))}</a></li>'
         for s in SERVICES
     )
     items += f'<li><a href="/faq/"{" aria-current=\"page\"" if current == "faq" else ""}>FAQ</a></li>'
