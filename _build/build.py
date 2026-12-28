@@ -822,7 +822,7 @@ def page_home():
   <div class="wrap hero-inner">
     <div class="hero-card">
       <p class="slab hero-tag">{E(SITE['tagline'])}</p>
-      <h1>Asphalt paving for homes, ranches and businesses</h1>
+      <h1>Your local asphalt paving crew</h1>
       <p class="lead">Family-owned and operated since {SITE['since']}, we provide professional asphalt paving and repair for driveways, private roads and parking lots. We also haul the gravel and recycled asphalt that form a strong foundation for lasting work.</p>
       <div class="btn-row">
         <a class="btn btn-teal" href="#estimate">Get a free estimate</a>
