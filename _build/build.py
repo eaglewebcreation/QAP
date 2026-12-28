@@ -447,6 +447,7 @@ def tel_link(cls="", label=None):
 
 
 IMG_INFO = {}
+HERO_PHOTO = "mountain-home-drive-hero"
 
 
 def build_images():
@@ -459,13 +460,14 @@ def build_images():
         name = fn[:-4]
         im = Image.open(os.path.join(src, fn)).convert("RGB")
         w, h = im.size
-        widths = sorted({min(w, 900), min(w, 1600)})
+        hero = name == HERO_PHOTO  # the big photo: a 2400 wide copy too (once the file is that big), and lighter compression
+        widths = sorted({min(w, 900), min(w, 1600)} | ({min(w, 2400)} if hero else set()))
         made = []
         for tw in widths:
             th = round(h * tw / w)
             r = im.resize((tw, th), Image.LANCZOS) if tw != w else im
-            r.save(os.path.join(out, f"{name}-{tw}.webp"), "WEBP", quality=80, method=6)
-            r.save(os.path.join(out, f"{name}-{tw}.jpg"), "JPEG", quality=82, optimize=True, progressive=True)
+            r.save(os.path.join(out, f"{name}-{tw}.webp"), "WEBP", quality=85 if hero else 80, method=6)
+            r.save(os.path.join(out, f"{name}-{tw}.jpg"), "JPEG", quality=88 if hero else 82, optimize=True, progressive=True)
             made.append((tw, th))
         IMG_INFO[name] = made
 
@@ -866,7 +868,7 @@ def page_home():
 
     body = f"""
 <section class="hero">
-  <div class="hero-media">{pic('mountain-home-drive-hero', 'Long new asphalt driveway winding up to a log home with mountains behind it', sizes='(min-width: 901px) 62vw, 100vw', eager=True)}{hero_road('desktop')}{hero_road('phone')}</div>
+  <div class="hero-media">{pic(HERO_PHOTO, 'Long new asphalt driveway winding up to a log home with mountains behind it', sizes='(min-width: 901px) max(62vw, 930px), 100vw', eager=True)}{hero_road('desktop')}{hero_road('phone')}</div>
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <h1><span class="hero-small">Asphalt paving and repair since {SITE['since']}</span> <span class="hero-big">For the <br>road ahead.</span></h1>

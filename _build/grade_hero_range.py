@@ -1,6 +1,8 @@
 """Second color grade for the home hero (Talon, Dec 28): sky, far range, slopes and foreground graded apart.
 Color and light only, every pixel keeps its place. The foreground is the first grade (grade_hero.py), unchanged.
-Reads images/mountain-home-drive.jpg (never changed), writes images/mountain-home-drive-hero.jpg.
+Reads images/mountain-home-drive.jpg (never changed), writes hero/mountain-grade-2.jpg.
+The photo on the site, images/mountain-home-drive-hero.jpg, is that grade sharpened and enlarged in Higgsfield (Talon, Dec 28),
+with the few small things the upscaler redrew put back from the grade. To swap in a bigger one, replace that file and rebuild.
 Needs numpy, scipy and Pillow. Run: python3 _build/grade_hero_range.py"""
 import os, re
 import numpy as np
@@ -99,4 +101,4 @@ P0=dict(base=BASE,air=[.34,.49,.76],dn=6e-5,grain=.8,haze=.70,blk=.29,wht=.87,ga
 FINAL=dict(P0,haze=.74,deblue=.38,lift=.20,warm_far=.029,cool=.015,blk=.285,big=1.45,small=1.2,cloud=1.9,skyd=.045,warm_mid=.027)
 if __name__=='__main__':
     out,_=grade2(FINAL)
-    finish(out).save(R+'mountain-home-drive-hero.jpg',quality=95,subsampling=0,optimize=True)
+    finish(out).save(os.path.join(HERE,'hero','mountain-grade-2.jpg'),quality=95,subsampling=0,optimize=True)
