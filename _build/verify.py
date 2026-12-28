@@ -144,7 +144,10 @@ for path, src in srcs.items():
         if n["@type"] == "FAQPage":
             shown = body_text(src)
             for q in n["mainEntity"]:
-                if q["name"] not in shown or q["acceptedAnswer"]["text"] not in shown:
+                answer = q["acceptedAnswer"]["text"]
+                if "<" in answer:  # an answer with a table: compare its words, in order
+                    answer = body_text(answer)
+                if q["name"] not in shown or answer not in shown:
                     problems.append(f"{rel}: hidden FAQ differs from the page: {q['name']}")
     if "__MODIFIED__" in src or "__UPDATED__" in src:
         problems.append(f"{rel}: no change date")

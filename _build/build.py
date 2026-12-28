@@ -308,6 +308,7 @@ DETAILS = {
         "links": [("businesses", "parking-lot-paving"), ("private roads", "asphalt-driveways")],
         "table": {
             "h": "Patch, overlay or replace?",
+            "joins": "Should I patch, or do I need a whole new surface?",  # the table goes under this question's answer
             "cols": ["Patch", "Overlay", "Replace"],
             "rows": [
                 ("When it fits", ["A few bad spots, and the rest is solid", "The surface is worn, but the base is still solid", "The base has failed, or cracks run across most of it"]),
@@ -332,7 +333,6 @@ DETAILS = {
         "links": [("equipment lots", "parking-lot-paving"), ("if you decide to pave later", "asphalt-driveways")],
         "table": {
             "h": "Gravel, recycled asphalt or new asphalt?",
-            "closed": True,  # Talon, Dec 28: hidden until clicked. The Repair table stays in view.
             "cols": ["Gravel", "Recycled asphalt", "New asphalt"],
             "rows": [
                 ("Cost to put in", ["Usually the lowest", "Usually less than new asphalt", "Usually the highest"]),
@@ -794,7 +794,25 @@ def breadcrumb_schema(trail):
 
 
 def questions(faqs):
-    return [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]
+    return [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a if t is None else (f"<p>{E(a)}</p>" if a else "") + plain_table(t)}}
+            for q, a, t in ((*f, None)[:3] for f in faqs)]
+
+
+def plain_table(t):
+    """The comparison table without classes, for the hidden FAQ data. Same words, same order as on the page."""
+    return ("<table><tr><th></th>" + "".join(f"<th>{E(c)}</th>" for c in t["cols"]) + "</tr>"
+            + "".join(f"<tr><th>{E(n)}</th>" + "".join(f"<td>{E(v)}</td>" for v in vals) + "</tr>" for n, vals in t["rows"]) + "</table>")
+
+
+def with_table(slug, faqs):
+    """Talon, Dec 28: the comparison table is the answer to one closed question, last in that page's FAQ."""
+    t = DETAILS[slug].get("table")
+    if not t:
+        return faqs
+    q = t.get("joins", t["h"])
+    answer = dict(faqs).get(q, "")
+    assert answer or "joins" not in t, f"{slug}: the question the table joins is gone"
+    return [f for f in faqs if f[0] != q] + [(q, answer, t)]
 
 
 def faq_schema(faqs, path):
@@ -1039,8 +1057,8 @@ def write(path, content):
 
 def faq_list(faqs, cls="faq-list"):
     items = "".join(
-        f'<details class="faq-item"><summary><span>{E(q)}</span><i aria-hidden="true"></i></summary><p>{E(a)}</p></details>'
-        for q, a in faqs
+        f'<details class="faq-item"><summary><span>{E(q)}</span><i aria-hidden="true"></i></summary>{f"<p>{E(a)}</p>" if a else ""}{compare_table(t) if t else ""}</details>'
+        for q, a, t in ((*f, None)[:3] for f in faqs)
     )
     return f'<div class="{cls}">{items}</div>'
 
@@ -1239,18 +1257,7 @@ def compare_table(t):
     rows = "".join(
         f'<tr role="row"><th scope="row" role="rowheader">{E(n)}</th>' + "".join(f'<td role="cell" data-label="{E(c)}">{E(v)}</td>' for c, v in zip(t["cols"], vals)) + "</tr>"
         for n, vals in t["rows"])
-    heading = f'<h2 id="cmp-h">{E(t["h"])}</h2>'
-    table = f'<table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td>{head_row}</tr></thead><tbody role="rowgroup">{rows}</tbody></table>'
-    if t.get("closed"):
-        inner = f'<details class="faq-item compare-item"><summary>{heading}<i aria-hidden="true"></i></summary>{table}</details>'
-    else:
-        inner = f"{heading}\n    {table}"
-    return f"""
-<section class="compare" aria-labelledby="cmp-h">
-  <div class="wrap">
-    {inner}
-  </div>
-</section>"""
+    return f'<table class="compare" role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td>{head_row}</tr></thead><tbody role="rowgroup">{rows}</tbody></table>'
 
 
 def job_caption(photo):
@@ -1271,6 +1278,7 @@ def page_service(s):
     path = f"/{s['slug']}/"
     trail = [("Home", "/"), (s["short"], path)]
     d = DETAILS[s["slug"]]
+    faqs = with_table(s["slug"], s["faqs"])
     used = set()
     intro = "".join(f'<p{" class=\"lead\"" if i == 0 else ""}>{linked(p, d["links"], used)}</p>' for i, p in enumerate(s["intro"]))
     inc = "".join(f'<li><strong>{linked(a, d["links"], used)}</strong><span>{linked(b, d["links"], used)}</span></li>' for a, b in s["includes"])
@@ -1303,11 +1311,11 @@ def page_service(s):
     {detail_panels(d)}
   </div>
 </section>
-<section class="gallery" aria-label="Job photos"><div class="wrap gallery-grid">{gal}</div>{f'<div class="wrap">{more}</div>' if more else ''}</section>{compare_table(d["table"]) if "table" in d else ""}
+<section class="gallery" aria-label="Job photos"><div class="wrap gallery-grid">{gal}</div>{f'<div class="wrap">{more}</div>' if more else ''}</section>
 <section class="svc-faq" aria-labelledby="sfaq-h">
   <div class="wrap faq-wrap">
     <div><p class="kicker">Questions</p><h2 id="sfaq-h">{E(s['short'])} FAQ</h2><a class="text-link" href="/faq/">All questions</a></div>
-    {faq_list(s['faqs'])}
+    {faq_list(faqs)}
   </div>
 </section>
 <section class="others" aria-labelledby="oth-h"><div class="wrap"><h2 id="oth-h">Other services</h2><div class="other-grid">{others}</div></div></section>
@@ -1315,7 +1323,7 @@ def page_service(s):
 """
     photo = big_photo(s["photo"])
     schemas = [business_schema(), website_schema(), page_schema(s["title"], s["desc"], path, photo, about=service_id(s)),
-               service_schema(s["short"], s["desc"], path, image=photo, includes=s["includes"]), breadcrumb_schema(trail), faq_schema(s["faqs"], path)]
+               service_schema(s["short"], s["desc"], path, image=photo, includes=s["includes"]), breadcrumb_schema(trail), faq_schema(faqs, path)]
     schemas += [job_schema(n) for n in [s["photo"]] + s["gallery"] if n in JOBS]
     write(path, head(s["title"], s["desc"], path, schemas, ) + nav_html(s["slug"]) + body + footer_html())
 
