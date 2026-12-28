@@ -585,7 +585,7 @@ def head(title, desc, path, schemas, og_image="/assets/og-image.jpg"):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Public+Sans:wght@400;600;700&family=Roboto+Slab:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Public+Sans:wght@400;600;700&family=Roboto+Slab:wght@700;800&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v={ASSET_V}">
 {''.join(ld(s) for s in schemas)}
 </head>
@@ -781,6 +781,12 @@ def reviews_block():
 </section>"""
 
 
+def hero_road(name):
+    """Winding road along the home hero photo. Drawn by _build/hero/make_road.py."""
+    with open(os.path.join(HERE, "hero", f"road-{name}.svg")) as f:
+        return f.read().strip()
+
+
 def centerline():
     return '<div class="centerline" aria-hidden="true"></div>'
 
@@ -818,23 +824,21 @@ def page_home():
 
     body = f"""
 <section class="hero">
-  <div class="hero-photo">{pic('paver-crew-drive', 'Paver and dump truck laying new asphalt on a long tree-lined drive', sizes='(min-width: 900px) 62vw, 100vw', eager=True)}</div>
+  <div class="hero-media">{pic('paver-crew-drive', 'Paver and dump truck laying new asphalt on a long tree-lined drive', sizes='(min-width: 901px) 62vw, 100vw', eager=True)}{hero_road('desktop')}{hero_road('phone')}</div>
   <div class="wrap hero-inner">
-    <div class="hero-card">
-      <p class="slab hero-tag">{E(SITE['tagline'])}</p>
-      <h1>Asphalt paving for the road ahead</h1>
-      <p class="lead">Family-owned and operated since {SITE['since']}, we provide professional asphalt paving and repair for driveways, private roads and parking lots. We also haul the gravel and recycled asphalt that form a strong foundation for lasting work.</p>
-      <div class="btn-row">
-        <a class="btn btn-teal" href="#estimate">Get a free estimate</a>
-        <a class="btn btn-ghost" href="tel:{SITE['tel']}">Call {SITE['phone_vanity']}</a>
-      </div>
+    <div class="hero-copy">
+      <h1><span class="hero-small">Asphalt paving and repair since {SITE['since']}</span> <span class="hero-big">For the <br>road ahead.</span></h1>
+      <p class="hero-lead">Family-owned and operated, we pave and repair driveways, private roads and parking lots, and haul the gravel and recycled asphalt that form a strong foundation for lasting work.</p>
+      <a class="hero-call" href="tel:{SITE['tel']}"><span class="hero-call-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></span><span class="hero-call-text"><small>Call for a free estimate</small> <strong>{SITE['phone_vanity']}</strong></span></a>
+      <a class="hero-link" href="#estimate">Or request one online</a>
     </div>
   </div>
 </section>
+<div class="hero-line" aria-hidden="true"></div>
 
 <section class="facts" aria-label="Quick facts">
   <div class="wrap facts-grid">
-    <div class="fact"><strong><span class="fact-num" data-count="{years}">{years}</span> Years</strong><span>Family Owned and Operated Since {SITE['since']}</span></div>
+    <div class="fact"><strong><span class="fact-num" data-count="{years}">{years}</span> Years</strong><span>in business</span></div>
     <div class="fact"><strong>Free estimates</strong><span>and free project planning</span></div>
     <div class="fact"><strong>Homes &amp; businesses</strong><span>residential and commercial work</span></div>
   </div>

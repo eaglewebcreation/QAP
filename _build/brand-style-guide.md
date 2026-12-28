@@ -42,7 +42,7 @@ Split: about 70% concrete/white, 20% asphalt, 10% teal, yellow under 2%.
 ## Type
 
 - Display: Archivo, weight 800-900, tight tracking, uppercase for short labels. Matches the logo's heavy square lettering.
-- Tagline voice: Roboto Slab 700, the same style as "For the road ahead." Used for short pull lines and kicker text only.
+- Tagline voice: Roboto Slab 700, the same style as "For the road ahead." Used for short pull lines and kicker text, and at weight 800 for the home page headline (the logo tagline itself).
 - Body: Public Sans 400/600, 17-18px, line height 1.6.
 
 ## Photos
