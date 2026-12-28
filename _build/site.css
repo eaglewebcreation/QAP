@@ -353,6 +353,7 @@ p { margin: 0 0 1em; }
 .town-links a { display: grid; align-items: center; height: 100%; padding: 10px 12px; border-radius: 5px; background: var(--asphalt-2); color: #fff; text-decoration: none; }
 .town-links a:hover { background: #393d41; }
 .town-links span { font-weight: 800; font-family: var(--display); }
+.town-links li:not(:has(a)) { padding: 2px 0; }
 @media (max-width: 900px) { .faq-layout { grid-template-columns: 1fr; } .towns-box { position: static; } }
 
 /* 404 */

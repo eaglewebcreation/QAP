@@ -90,6 +90,25 @@ for i in range(len(keys)):
             if ov >= 0.25:
                 problems.append(f"town overlap {keys[i]} vs {keys[j]}: {ov:.0%}")
 
+# Every internal link opens a page that exists, #jumps included, and nothing points to a hidden town page.
+srcs = {p: open(p).read() for p in pages()}
+for path, src in srcs.items():
+    rel = os.path.relpath(path, ROOT)
+    for h in set(re.findall(r'href="(/[^"/][^"]*|/|#[^"]+|/#[^"]*)"', src)):
+        page, _, frag = h.partition("#")
+        page = page.split("?")[0]
+        if page.startswith("/assets") or re.search(r"\.(svg|png|xml|txt)$", page):
+            continue
+        target = path if not page else os.path.join(ROOT, page.strip("/"), "index.html")
+        if target not in srcs:
+            problems.append(f"{rel}: broken link {h}")
+        elif frag and f'id="{frag}"' not in srcs[target]:
+            problems.append(f"{rel}: link {h} has nowhere to land")
+if not town_texts:
+    for path in list(srcs) + [os.path.join(ROOT, n) for n in ("sitemap.xml", "llms.txt")]:
+        if "/asphalt-paving-" in open(path).read():
+            problems.append(f"{os.path.relpath(path, ROOT)}: still points to a hidden town page")
+
 # Newest version always loads: pages are rechecked on every visit, and every file they use has a ?v= fingerprint.
 with open(os.path.join(ROOT, ".htaccess")) as f:
     if 'Header set Cache-Control "no-cache"' not in f.read():

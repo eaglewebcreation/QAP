@@ -7,6 +7,9 @@ RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# Town pages are hidden: send their old addresses to the towns list on the FAQ page (302, so they can come back)
+RewriteRule ^asphalt-paving-[a-z-]+-wy(/|$) /faq/#towns-h [R=302,L,NE]
+
 # Keep build files and notes private
 RewriteRule ^_build(/|$) - [F,L]
 RewriteRule (^|/)\. - [F,L]
