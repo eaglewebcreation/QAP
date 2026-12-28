@@ -1,4 +1,8 @@
 /* Quality Asphalt Paving: follows _build/brand-style-guide.md */
+/* Fonts on our own server: the same open-license files Google Fonts serves (licenses in _build/fonts) */
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/assets/fonts/public-sans.woff2) format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/assets/fonts/archivo.woff2) format("woff2"); }
+@font-face { font-family: "Roboto Slab"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/assets/fonts/roboto-slab.woff2) format("woff2"); }
 :root {
   --teal: #15B1A2;
   --teal-deep: #0B7A70;

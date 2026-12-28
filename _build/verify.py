@@ -113,7 +113,7 @@ if not town_texts:
 with open(os.path.join(ROOT, ".htaccess")) as f:
     if 'Header set Cache-Control "no-cache"' not in f.read():
         problems.append(".htaccess: pages are not set to be rechecked on every visit")
-REF = re.compile(r"(?<![\w.-])/(?:assets/[\w/.-]+|favicon[\w-]*|apple-touch-icon)\.(?:css|js|webp|jpg|png|svg)(\?v=[0-9a-f]{10})?")
+REF = re.compile(r"(?<![\w.-])/(?:assets/[\w/.-]+|favicon[\w-]*|apple-touch-icon)\.(?:css|js|webp|jpg|png|svg|woff2)(\?v=[0-9a-f]{10})?")
 for path in list(pages()) + [os.path.join(ROOT, "assets", n) for n in ("site.css", "site.js")]:
     with open(path) as f:
         for m in REF.finditer(f.read()):
@@ -121,6 +121,33 @@ for path in list(pages()) + [os.path.join(ROOT, "assets", n) for n in ("site.css
                 problems.append(f"{os.path.relpath(path, ROOT)}: {m.group(0)} has no ?v= fingerprint")
             if not os.path.exists(ROOT + m.group(0).split("?")[0]):
                 problems.append(f"{os.path.relpath(path, ROOT)}: {m.group(0)} is missing")
+
+# Hidden search information: every page describes the same business, every reference lands, every photo has its own words.
+for path, src in srcs.items():
+    rel = os.path.relpath(path, ROOT)
+    if rel == "404.html":
+        continue
+    graph = [n for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', src, re.S) for n in json.loads(m).get("@graph", [])]
+    ids = {n.get("@id") for n in graph}
+    for want in ("GeneralContractor", "WebSite", "WebPage"):
+        if want not in [n["@type"] for n in graph]:
+            problems.append(f"{rel}: no {want} in the hidden data")
+    for n in graph:
+        for key in ("provider", "about", "isPartOf", "publisher", "breadcrumb"):
+            ref = n.get(key, {}).get("@id") if isinstance(n.get(key), dict) else None
+            if ref and ref not in ids:
+                problems.append(f"{rel}: {n['@type']}.{key} points to {ref}, which is not on the page")
+    for n in graph:
+        if n["@type"] == "FAQPage":
+            shown = body_text(src)
+            for q in n["mainEntity"]:
+                if q["name"] not in shown or q["acceptedAnswer"]["text"] not in shown:
+                    problems.append(f"{rel}: hidden FAQ differs from the page: {q['name']}")
+    if "__MODIFIED__" in src:
+        problems.append(f"{rel}: no change date")
+    alts = re.findall(r'<img [^>]*src="/assets/img/([\w-]+?)-\d+\.jpg[^>]*? alt="([^"]*)"', src)
+    if any(len(a) < 25 for _, a in alts):
+        problems.append(f"{rel}: a photo has no proper description")
 
 if problems:
     print("\n".join(problems))

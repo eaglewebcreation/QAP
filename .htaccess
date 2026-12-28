@@ -7,6 +7,10 @@ RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# One address per page: /page/index.html goes to /page/
+RewriteCond %{THE_REQUEST} \s/+(?:[^?\s]*/)?index\.html[?\s]
+RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+
 # Town pages are hidden: send their old addresses to the towns list on the FAQ page (302, so they can come back)
 RewriteRule ^asphalt-paving-[a-z-]+-wy(/|$) /faq/#towns-h [R=302,L,NE]
 
@@ -24,7 +28,7 @@ RewriteRule (^|/)\. - [F,L]
   # Pages (and anything not listed below): ask the server for the newest version on every visit
   Header set Cache-Control "no-cache"
   # Styles, scripts, pictures and icons: safe to keep, because build.py gives a changed file a new ?v= address
-  <FilesMatch "\.(webp|jpg|png|svg|css|js)$">
+  <FilesMatch "\.(webp|jpg|png|svg|css|js|woff2)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>

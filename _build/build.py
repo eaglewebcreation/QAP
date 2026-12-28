@@ -40,17 +40,20 @@ SITE = {
     "since": 1997,
     # Landon, Dec 15: keep 7 to 5. Office line only; his cell stays off the site.
     "hours_text": "Monday to Friday, 7 am to 5 pm",
-    "hours_schema": ["Mo-Fr 07:00-17:00"],
+    "hours_schema": {"days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:00:00", "closes": "17:00:00"},
     # Landon, Dec 15: shop address, OK to show.
     "street": "172 Blackburn St. Unit A",
     "city": "Cody",
     "region": "WY",
     "zip": "82414",
     "show_address": True,
+    "geo": (44.53964, -109.04239),  # US Census geocoder, for the shop address
     "google_reviews": "https://share.google/ezcEVABEkiIx5KYkc",
     "same_as": [
         "https://www.instagram.com/qualityasphaltpaving/",
         "https://www.linkedin.com/company/quality-asphalt-paving-inc./",
+        "https://www.facebook.com/167919516592416",  # hidden data only, never in page copy
+        "https://business.codychamber.org/list/member/quality-asphalt-paving-inc-6354",
     ],
 }
 
@@ -106,11 +109,10 @@ SERVICES = [
         "nav": "Driveways",
         "short": "Driveways & private roads",
         "title": "Asphalt Driveways & Private Roads | Quality Asphalt Paving",
-        "desc": "New asphalt driveways, long private roads and gravel-to-asphalt conversions, with base work done right. Family owned since 1997. Free estimates.",
+        "desc": "New asphalt driveways, private roads and gravel-to-asphalt conversions, with the base and drainage done first. Licensed and insured. Free estimates.",
         "h1": "Asphalt driveways and private roads",
         "kicker": "Residential paving",
         "photo": "gate-drive-wide",  # Talon's pick, Dec 28 (gate-driveway cropped above the cones)
-        "photo_alt": "New asphalt driveway through a log gate, curving up to a home and garage",
         "gallery": ["log-home-drive", "forest-drive", "mountain-home-drive"],
         "card": "New driveways, long lanes and gravel-to-asphalt conversions.",
         "intro": [
@@ -144,7 +146,6 @@ SERVICES = [
         "h1": "Parking lot and commercial paving",
         "kicker": "Commercial paving",
         "photo": "medical-campus-lot",  # Landon's photos, Dec 15
-        "photo_alt": "New asphalt parking lot at a large commercial building",
         "gallery": ["restaurant-lot-new", "gated-yard-road", "clinic-lot-roller"],
         "card": "New lots, overlays and drainage fixes for businesses.",
         "intro": [
@@ -178,7 +179,6 @@ SERVICES = [
         "h1": "Asphalt repair, patching and overlays",
         "kicker": "Repairs",
         "photo": "downtown-lot-overlay",
-        "photo_alt": "New asphalt overlay on a commercial lot with traffic cones",
         "gallery": ["commercial-lot-rolling", "clinic-lot-roller", "roller-mountain-road"],
         "card": "Potholes, failed spots and worn surfaces put right.",
         "intro": [
@@ -210,7 +210,6 @@ SERVICES = [
         "h1": "Gravel and recycled asphalt",
         "kicker": "Hauling and install",
         "photo": "crew-convoy-canyon",
-        "photo_alt": "Dump truck and lowboy trailer hauling paving equipment through a canyon",
         "gallery": ["roller-mountain-road", "commercial-lot-rolling", "shop-lot-new"],
         "card": "Gravel and millings hauled, spread and packed.",
         "intro": [
@@ -378,6 +377,27 @@ TOWN_COPY = {
     },
 }
 
+# What each photo shows, for screen readers and image search. Only what is visible in the photo.
+PHOTO_ALT = {
+    "clinic-lot-roller": "Roller compacting a new asphalt parking lot in front of a two-story building",
+    "commercial-lot-rolling": "Roller and crew member finishing new asphalt beside a tan shop building",
+    "crew-convoy-canyon": "Dump truck and lowboy trailer hauling paving equipment through a canyon",
+    "dealer-lot-trucks": "Wide lot of new asphalt with two dump trucks at the far side",
+    "downtown-lot-overlay": "New asphalt overlay on a commercial lot, blocked off with traffic cones",
+    "forest-drive": "Narrow asphalt driveway curving past tall pines on a wooded property",
+    "gate-drive-wide": "New asphalt driveway through a log gate, curving up to a home and garage",
+    "gate-driveway": "New asphalt driveway through a log gate, with traffic cones where it meets the road",
+    "gated-yard-road": "New asphalt road through a chain-link gate into a yard with metal buildings",
+    "log-home-drive": "Straight new asphalt driveway running up to a log home below a wooded hill",
+    "medical-campus-lot": "New asphalt parking lot with curbed islands at a large commercial building",
+    "mountain-home-drive": "Long asphalt driveway winding up a hillside to a log home, with mountains behind",
+    "paver-crew-drive": "Two crew members beside a paver laying new asphalt on a tree-lined private road",
+    "restaurant-lot-new": "New asphalt parking lot in front of a wood-sided restaurant",
+    "roller-mountain-road": "Roller compacting new asphalt on a hillside road above a wide valley",
+    "shop-lot-new": "New asphalt lot at a dark metal shop building, with a roller on the edge",
+    "strip-mall-lot": "Finished asphalt parking lot at a row of storefronts below a rocky bluff",
+}
+
 WORK_REEL = [
     ("paver-crew-drive", "Crew paving a long tree-lined drive"),
     ("medical-campus-lot", "New lot at a large commercial building"),
@@ -415,7 +435,7 @@ YEAR = date.today().year
 # rechecked on every visit (see the Cache-Control rules in .htaccess below).
 # ---------------------------------------------------------------------------
 ASSET_REF = re.compile(
-    r'(?<![\w.-])(/assets/[\w/.-]+\.(?:css|js|webp|jpg|png|svg)|/(?:favicon[\w-]*|apple-touch-icon)\.(?:svg|png))(?![\w?.])')
+    r'(?<![\w.-])(/assets/[\w/.-]+\.(?:css|js|webp|jpg|png|svg|woff2)|/(?:favicon[\w-]*|apple-touch-icon)\.(?:svg|png))(?![\w?.])')
 _FINGERPRINTS = {}
 
 
@@ -451,42 +471,78 @@ HERO_PHOTO = "mountain-home-drive-hero"
 OG_IMAGE = "/assets/og-image-roller.jpg"  # link preview picture (Talon's pick, Dec 28)
 
 
+MANIFEST = os.path.join(HERE, "built-files.json")  # source fingerprint of every encoded picture and icon
+
+
+def load_json(path):
+    return json.load(open(path)) if os.path.exists(path) else {}
+
+
+def sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:16]
+
+
+OG_ALT = "Quality Asphalt Paving logo beside a roller compacting new asphalt on a hillside road"
+
+
 def build_images():
+    """Encode only pictures whose source changed or whose file is missing, so a rebuild leaves the rest untouched."""
     src = os.path.join(HERE, "images")
     out = os.path.join(ROOT, "assets", "img")
     os.makedirs(out, exist_ok=True)
+    old, new, keep = load_json(MANIFEST).get("img", {}), {}, set()
     for fn in sorted(os.listdir(src)):
         if not fn.endswith(".jpg"):
             continue
         name = fn[:-4]
+        new[name] = sha(os.path.join(src, fn))
+        fresh = old.get(name) == new[name]
         im = Image.open(os.path.join(src, fn)).convert("RGB")
         w, h = im.size
         hero = name == HERO_PHOTO  # the big photo: a 2400 wide copy too (once the file is that big), and lighter compression
-        widths = sorted({min(w, 900), min(w, 1600)} | ({min(w, 2400)} if hero else set()))
+        # 480 and 750 are for small spots and phones; bigger screens still pick the bigger files
+        widths = sorted({min(w, 900), min(w, 1600)} | ({min(w, 2400)} if hero else {480}) | ({750} if w >= 900 else set()))
         made = []
         for tw in widths:
             th = round(h * tw / w)
-            r = im.resize((tw, th), Image.LANCZOS) if tw != w else im
-            r.save(os.path.join(out, f"{name}-{tw}.webp"), "WEBP", quality=(80 if tw > 1600 else 85) if hero else 80, method=6)
-            r.save(os.path.join(out, f"{name}-{tw}.jpg"), "JPEG", quality=(82 if tw > 1600 else 86) if hero else 82, optimize=True, progressive=True)
+            files = [os.path.join(out, f"{name}-{tw}.{x}") for x in ("webp", "jpg")]
+            keep.update(files)
             made.append((tw, th))
+            if fresh and all(os.path.exists(f) for f in files):
+                continue
+            r = im.resize((tw, th), Image.LANCZOS) if tw != w else im
+            r.save(files[0], "WEBP", quality=(80 if tw > 1600 else 85) if hero else 80, method=6)
+            r.save(files[1], "JPEG", quality=(82 if tw > 1600 else 86) if hero else 82, optimize=True, progressive=True)
         IMG_INFO[name] = made
+    for fn in os.listdir(out):
+        if os.path.join(out, fn) not in keep:
+            os.remove(os.path.join(out, fn))
+    return new
 
 
 def pic(name, alt, cls="", sizes="100vw", eager=False):
     made = IMG_INFO[name]
     big_w, big_h = made[-1]
+    base_w = next((w for w, _ in made if w >= 900), made[-1][0])  # plain address, also the one image search reads
     webp = ", ".join(f"/assets/img/{name}-{w}.webp {w}w" for w, _ in made)
     jpg = ", ".join(f"/assets/img/{name}-{w}.jpg {w}w" for w, _ in made)
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     return (f'<picture class="{cls}"><source type="image/webp" srcset="{webp}" sizes="{sizes}">'
-            f'<img src="/assets/img/{name}-{made[0][0]}.jpg" srcset="{jpg}" sizes="{sizes}" '
+            f'<img src="/assets/img/{name}-{base_w}.jpg" srcset="{jpg}" sizes="{sizes}" '
             f'width="{big_w}" height="{big_h}" alt="{E(alt)}" {load}></picture>')
 
 
 def build_brand_assets():
-    import cairosvg
+    """Logos, icons and the link preview picture. Redrawn only when a logo or the preview photo changed."""
     a = os.path.join(ROOT, "assets")
+    sources = [os.path.join(HERE, "logo", f) for f in sorted(os.listdir(os.path.join(HERE, "logo")))]
+    sources.append(os.path.join(HERE, "images", "roller-mountain-road.jpg"))
+    made = [os.path.join(ROOT, f) for f in ("favicon.svg", "favicon-64.png", "apple-touch-icon.png", "assets/icon-512.png", OG_IMAGE.lstrip("/"))]
+    now = "-".join(sha(f) for f in sources)
+    if load_json(MANIFEST).get("brand") == now and all(os.path.exists(f) for f in made):
+        return now
+    import cairosvg
     os.makedirs(os.path.join(a, "logo"), exist_ok=True)
     for fn in os.listdir(os.path.join(HERE, "logo")):
         shutil.copy(os.path.join(HERE, "logo", fn), os.path.join(a, "logo", fn))
@@ -515,6 +571,7 @@ def build_brand_assets():
     og.paste(logo, (35, (630 - logo.height) // 2), logo)
     # Texting apps keep the old picture for an address they know, so a new picture needs a new file name.
     og.convert("RGB").save(os.path.join(ROOT, OG_IMAGE.lstrip("/")), quality=90, optimize=True)
+    return now
 
 
 # ---------------------------------------------------------------------------
@@ -529,72 +586,117 @@ def town_ref(name, path, label=None):
     return f'<a href="{path}">{label}</a>' if SHOW_TOWN_PAGES else label
 
 
+SITE_ID = url("/#website")
+WY = {"@type": "State", "name": "Wyoming"}
+
+
 def cities(slug, name):
-    return [{"@type": "City", "name": f"{c}, WY"} for c in TOWN_CITIES.get(slug, [name])]
+    return [{"@type": "City", "name": c, "containedInPlace": WY} for c in TOWN_CITIES.get(slug, [name])]
 
 
 def all_cities():
     return [c for t, n, _ in TOWNS for c in cities(t, n)]
 
 
+def county_area():
+    return [{"@type": "AdministrativeArea", "name": f"{c}, Wyoming"} for c, _ in COUNTIES]
+
+
+def service_area():
+    return all_cities() + county_area()
+
+
+def service_id(s):
+    return url(f"/{s['slug']}/#service")
+
+
 def business_schema():
+    """The company, once per page under one @id, so every page and service points at the same business."""
+    h, (lat, lng) = SITE["hours_schema"], SITE["geo"]
     s = {
-        "@context": "https://schema.org",
         "@type": "GeneralContractor",
         "@id": BIZ_ID,
-        "name": SITE["legal"],
-        "alternateName": SITE["name"],
+        "name": SITE["name"],
+        "legalName": SITE["legal"],
         "slogan": SITE["tagline"],
         "url": url("/"),
-        "logo": url("/assets/logo/qap-logo-tag.svg"),
-        "image": url(OG_IMAGE),
+        "logo": {"@type": "ImageObject", "@id": url("/#logo"), "url": url("/assets/icon-512.png"), "width": 512, "height": 512},
+        "image": [url(OG_IMAGE), url(f"/assets/img/{HERO_PHOTO}-1600.jpg"), url("/assets/img/paver-crew-drive-1064.jpg")],
         "telephone": SITE["tel"],
         "foundingDate": str(SITE["since"]),
-        "description": "Family-owned asphalt paving company: driveways, private roads, parking lots, asphalt repair and overlays, and gravel and recycled asphalt hauling.",
-        "openingHours": SITE["hours_schema"],
-        "priceRange": "Free estimates",
+        "description": (f"Quality Asphalt Paving is a family-owned asphalt paving company based in {SITE['city']}, Wyoming, in business since {SITE['since']}. "
+                        "It paves and repairs driveways, private roads and parking lots, and hauls and installs gravel and recycled asphalt. Licensed and insured, with free estimates."),
+        "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": h["days"], "opens": h["opens"], "closes": h["closes"]}],
         "address": {"@type": "PostalAddress", "addressLocality": SITE["city"], "addressRegion": SITE["region"], "addressCountry": "US"},
-        "areaServed": all_cities() + [{"@type": "AdministrativeArea", "name": f"{c}, WY"} for c, _ in COUNTIES],
+        "areaServed": service_area(),
+        "contactPoint": {"@type": "ContactPoint", "contactType": "Estimates", "telephone": SITE["tel"], "url": url("/#estimate"), "areaServed": "US-WY", "availableLanguage": "English"},
+        "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Asphalt paving services",
+                            "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "@id": service_id(x), "name": x["short"], "url": url(f"/{x['slug']}/")}} for x in SERVICES]},
         "sameAs": SITE["same_as"],
-        "knowsAbout": ["Asphalt paving", "Asphalt driveways", "Parking lot paving", "Asphalt repair", "Asphalt overlays", "Recycled asphalt millings", "Gravel hauling"],
+        "knowsAbout": ["Asphalt paving", "Asphalt driveways", "Private road paving", "Parking lot paving", "Asphalt repair", "Pothole repair", "Asphalt overlays", "Recycled asphalt millings", "Gravel hauling"],
     }
     if SITE["show_address"]:
         s["address"].update({"streetAddress": SITE["street"], "postalCode": SITE["zip"]})
+        s["geo"] = {"@type": "GeoCoordinates", "latitude": lat, "longitude": lng}
+    return s
+
+
+def website_schema():
+    return {"@type": "WebSite", "@id": SITE_ID, "name": SITE["name"], "alternateName": ["QAP", SITE["legal"]],
+            "url": url("/"), "inLanguage": "en-US", "publisher": {"@id": BIZ_ID}}
+
+
+def page_schema(title, desc, path, image, about=None, crumb=True, kind="WebPage"):
+    """dateModified is filled in by write(), from the day this page's words last changed."""
+    s = {"@type": kind, "@id": url(path) + "#webpage", "url": url(path), "name": title, "description": desc,
+         "isPartOf": {"@id": SITE_ID}, "about": {"@id": about or BIZ_ID}, "inLanguage": "en-US",
+         "dateModified": "__MODIFIED__", "primaryImageOfPage": {"@type": "ImageObject", "url": url(image)}}
+    if crumb:
+        s["breadcrumb"] = {"@id": url(path) + "#breadcrumb"}
     return s
 
 
 def breadcrumb_schema(trail):
     return {
-        "@context": "https://schema.org",
         "@type": "BreadcrumbList",
+        "@id": url(trail[-1][1]) + "#breadcrumb",
         "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": n, "item": url(p)} for i, (n, p) in enumerate(trail)
         ],
     }
 
 
-def faq_schema(faqs):
-    return {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs
-        ],
-    }
+def questions(faqs):
+    return [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]
 
 
-def service_schema(name, desc, path, area=None):
+def faq_schema(faqs, path):
+    # Google stopped showing FAQ results in May 2026. Kept because it is still valid and other tools read it.
+    return {"@type": "FAQPage", "@id": url(path) + "#faq", "isPartOf": {"@id": url(path) + "#webpage"}, "mainEntity": questions(faqs)}
+
+
+def service_schema(name, desc, path, area=None, image=None, includes=None):
     s = {
-        "@context": "https://schema.org",
         "@type": "Service",
+        "@id": url(path) + "#service",
         "name": name,
         "serviceType": name,
         "description": desc,
         "url": url(path),
         "provider": {"@id": BIZ_ID},
+        "areaServed": area or county_area(),  # the towns are listed on the business itself
     }
-    s["areaServed"] = area or all_cities()
+    if image:
+        s["image"] = url(image)
+    if includes:
+        s["hasOfferCatalog"] = {"@type": "OfferCatalog", "name": name, "itemListElement": [
+            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": a, "description": b}} for a, b in includes]}
     return s
+
+
+def big_photo(name):
+    """Address of a photo's largest copy up to 1600 wide, for hidden data."""
+    return f"/assets/img/{name}-{max(w for w, _ in IMG_INFO[name] if w <= 1600)}.jpg"
 
 
 def ld(obj):
@@ -604,7 +706,10 @@ def ld(obj):
 # ---------------------------------------------------------------------------
 # Page shell
 # ---------------------------------------------------------------------------
-def head(title, desc, path, schemas, og_image=OG_IMAGE):
+def head(title, desc, path, schemas, og_image=OG_IMAGE, slab=False):
+    # fonts are on our own server (no waiting on Google's); the ones seen first load first
+    fonts = ["public-sans", "archivo"] + (["roboto-slab"] if slab else [])
+    preload = "".join(f'<link rel="preload" href="/assets/fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>\n' for f in fonts)
     robots = "noindex, nofollow" if PREVIEW else "index, follow, max-image-preview:large"
     return f"""<!doctype html>
 <html lang="en">
@@ -623,16 +728,18 @@ def head(title, desc, path, schemas, og_image=OG_IMAGE):
 <meta property="og:image" content="{url(og_image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="{E(OG_ALT)}">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="{E(OG_ALT)}">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F3F2EE">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Public+Sans:wght@400;600;700&family=Roboto+Slab:wght@700;800&display=swap">
-<link rel="stylesheet" href="/assets/site.css">
-{''.join(ld(s) for s in schemas)}
+{preload}<link rel="stylesheet" href="/assets/site.css">
+{ld({"@context": "https://schema.org", "@graph": schemas}) if schemas else ""}
 </head>
 """
 
@@ -776,7 +883,23 @@ def footer_html():
 """
 
 
+LASTMOD_FILE = os.path.join(HERE, "lastmod.json")  # per page: fingerprint of its words, and the day they last changed
+LASTMOD = load_json(LASTMOD_FILE)
+
+
+def last_changed(path, content):
+    """The day this page's title, description or main content last changed. Commit lastmod.json with the build."""
+    words = "".join(re.findall(r"<title>.*?</title>|<meta name=\"description\"[^>]*>|<main.*?</main>", content, re.S))
+    words = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<(svg|script).*?</\1>", "", words, flags=re.S)))
+    mark = hashlib.sha256(words.encode()).hexdigest()[:16]
+    if LASTMOD.get(path, {}).get("mark") != mark:
+        LASTMOD[path] = {"mark": mark, "date": date.today().isoformat()}
+    return LASTMOD[path]["date"]
+
+
 def write(path, content):
+    if path != "/404.html":
+        content = content.replace("__MODIFIED__", last_changed(path, content))
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/404.html" else os.path.join(ROOT, "404.html")
     if path == "/":
         out = os.path.join(ROOT, "index.html")
@@ -841,7 +964,7 @@ def centerline():
 # ---------------------------------------------------------------------------
 def page_home():
     title = "Asphalt Paving for Homes & Businesses | Quality Asphalt Paving"
-    desc = "Family-owned asphalt paving since 1997: driveways, private roads, parking lots, repairs and overlays, plus gravel and recycled asphalt. Free estimates."
+    desc = "Family-owned asphalt paving since 1997: driveways, private roads, parking lots, repairs, gravel and recycled asphalt. Licensed and insured. Free estimates."
     years = YEAR - SITE["since"]
 
     road_rows = ""
@@ -849,7 +972,7 @@ def page_home():
         side = "left" if i % 2 == 0 else "right"
         road_rows += f"""
       <article class="road-stop road-{side}">
-        <a class="stop-photo" href="/{s['slug']}/" tabindex="-1" aria-hidden="true">{pic(s['photo'], s['photo_alt'], sizes='(min-width: 900px) 40vw, 90vw')}</a>
+        <a class="stop-photo" href="/{s['slug']}/" tabindex="-1" aria-hidden="true">{pic(s['photo'], PHOTO_ALT[s['photo']], sizes='(min-width: 900px) 40vw, 90vw')}</a>
         <div class="stop-text">
           <p class="stop-num">0{i + 1}</p>
           <h3><a href="/{s['slug']}/">{E(s['short'])}</a></h3>
@@ -863,7 +986,7 @@ def page_home():
         for i, (v, l) in enumerate(PROJECT_TYPES)
     )
     reel = "".join(
-        f'<figure class="reel-item">{pic(n, cap, sizes="(min-width: 900px) 30vw, 80vw")}<figcaption>{E(cap)}</figcaption></figure>'
+        f'<figure class="reel-item">{pic(n, PHOTO_ALT[n], sizes="(min-width: 900px) 30vw, 80vw")}<figcaption>{E(cap)}</figcaption></figure>'
         for n, cap in WORK_REEL
     )
 
@@ -960,15 +1083,15 @@ def page_home():
 {centerline()}
 {estimate_section()}
 """
-    schemas = [business_schema(), {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "url": url("/")}]
-    write("/", head(title, desc, "/", schemas) + nav_html("home") + body + footer_html())
+    schemas = [business_schema(), website_schema(), page_schema(title, desc, "/", OG_IMAGE, crumb=False)]
+    write("/", head(title, desc, "/", schemas, slab=True) + nav_html("home") + body + footer_html())
 
 
 def page_service(s):
     path = f"/{s['slug']}/"
     trail = [("Home", "/"), (s["short"], path)]
     inc = "".join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in s["includes"])
-    gal = "".join(f'<figure>{pic(n, s["short"] + " job by Quality Asphalt Paving", sizes="(min-width: 900px) 30vw, 90vw")}</figure>' for n in s["gallery"])
+    gal = "".join(f'<figure>{pic(n, PHOTO_ALT[n], sizes="(min-width: 900px) 30vw, 90vw")}</figure>' for n in s["gallery"])
     others = "".join(
         f'<a class="other-card" href="/{o["slug"]}/"><span>{E(o["short"])}</span><small>{E(o["card"])}</small></a>'
         for o in SERVICES if o is not s
@@ -984,7 +1107,7 @@ def page_service(s):
       {''.join(f'<p class="lead">{E(p)}</p>' if i == 0 else f'<p>{E(p)}</p>' for i, p in enumerate(s['intro']))}
       <div class="btn-row"><a class="btn btn-teal" href="#estimate">Get a free estimate</a><a class="btn btn-ghost" href="tel:{SITE['tel']}">Call {SITE['phone_vanity']}</a></div>
     </div>
-    <div class="page-head-photo">{pic(s['photo'], s['photo_alt'], sizes='(min-width: 900px) 45vw, 100vw', eager=True)}</div>
+    <div class="page-head-photo">{pic(s['photo'], PHOTO_ALT[s['photo']], sizes='(min-width: 900px) 45vw, 100vw', eager=True)}</div>
   </div>
 </section>
 {centerline()}
@@ -1004,7 +1127,9 @@ def page_service(s):
 <section class="others" aria-labelledby="oth-h"><div class="wrap"><h2 id="oth-h">Other services</h2><div class="other-grid">{others}</div></div></section>
 {estimate_section(preset)}
 """
-    schemas = [service_schema(s["short"], s["desc"], path), breadcrumb_schema(trail), faq_schema(s["faqs"])]
+    photo = big_photo(s["photo"])
+    schemas = [business_schema(), website_schema(), page_schema(s["title"], s["desc"], path, photo, about=service_id(s)),
+               service_schema(s["short"], s["desc"], path, image=photo, includes=s["includes"]), breadcrumb_schema(trail), faq_schema(s["faqs"], path)]
     write(path, head(s["title"], s["desc"], path, schemas, ) + nav_html(s["slug"]) + body + footer_html())
 
 
@@ -1046,7 +1171,8 @@ def page_town(slug, name, photo):
 {estimate_section()}
 """
     area = cities(slug, name)
-    schemas = [service_schema(f"Asphalt paving in {name}, WY", desc, path, area), breadcrumb_schema(trail), faq_schema(c["faqs"])]
+    schemas = [business_schema(), website_schema(), page_schema(title, desc, path, big_photo(photo)),
+               service_schema(f"Asphalt paving in {name}, WY", desc, path, area), breadcrumb_schema(trail), faq_schema(c["faqs"], path)]
     write(path, head(title, desc, path, schemas) + nav_html("town") + body + footer_html())
 
 
@@ -1082,7 +1208,7 @@ def page_faq():
 </section>
 {estimate_section()}
 """
-    schemas = [faq_schema(all_faqs), breadcrumb_schema(trail)]
+    schemas = [business_schema(), website_schema(), page_schema(title, desc, path, OG_IMAGE), breadcrumb_schema(trail), faq_schema(all_faqs, path)]
     write(path, head(title, desc, path, schemas) + nav_html("faq") + body + footer_html())
 
 
@@ -1113,10 +1239,9 @@ def all_paths():
 
 
 def write_meta_files():
-    today = date.today().isoformat()
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for p in all_paths():
-        sm.append(f"  <url><loc>{url(p)}</loc><lastmod>{today}</lastmod></url>")
+        sm.append(f"  <url><loc>{url(p)}</loc><lastmod>{LASTMOD[p]['date']}</lastmod></url>")
     sm.append("</urlset>")
     open(os.path.join(ROOT, "sitemap.xml"), "w").write("\n".join(sm) + "\n")
 
@@ -1126,22 +1251,32 @@ def write_meta_files():
         robots = f"User-agent: *\nAllow: /\n\nSitemap: {url('/sitemap.xml')}\n"
     open(os.path.join(ROOT, "robots.txt"), "w").write(robots)
 
-    svc_lines = "\n".join(f"- [{s['short']}]({url('/' + s['slug'] + '/')}): {s['card']}" for s in SERVICES)
     town_lines = "\n".join(f"- {c}: " + ", ".join(f"[{n}, WY]({url(p)})" if SHOW_TOWN_PAGES else f"{n}, WY" for n, p in ts) for c, ts in COUNTIES)
-    llms = f"""# {SITE['legal']}
+    svc_detail = "\n\n".join(
+        f"### [{x['short']}]({url('/' + x['slug'] + '/')})\n" + " ".join(x["intro"]) + "\n" + "\n".join(f"- {n}: {d}" for n, d in x["includes"]) for x in SERVICES)
+    qa = "\n\n".join(f"**{q}**\n{a}" for q, a in GENERAL_FAQS + [f for x in SERVICES for f in x["faqs"]])
+    updated = max(v["date"] for k, v in LASTMOD.items() if k in all_paths())
+    llms = f"""# {SITE['name']}
 
-> Family-owned asphalt paving company in Wyoming, in business since {SITE['since']}. Residential and commercial paving: driveways, private roads, parking lots, asphalt repair and overlays, and hauling and installing gravel and recycled asphalt (millings). Free estimates and project planning.
+> {SITE['name']} is a family-owned asphalt paving company based in {SITE['city']}, Wyoming, in business since {SITE['since']}. It paves and repairs driveways, private roads and parking lots for homes and businesses, and hauls and installs gravel and recycled asphalt (millings). Licensed and insured. Estimates and project planning are free.
 
-- Phone: {SITE['phone']} ({SITE['phone_vanity']})
-- Hours: {SITE['hours_text']}
-- Licensed and insured
-- Based in: {SITE['city']}, {SITE['region']}
+- Legal name: {SITE['legal']}
+- Phone: {SITE['phone']} (also written {SITE['phone_vanity']})
+- Address: {SITE['street']}, {SITE['city']}, {SITE['region']} {SITE['zip']}
+- Office hours: {SITE['hours_text']}
+- Free estimates: call, or send the form at {url('/#estimate')}
+- Last updated: {updated}
 
 ## Services
-{svc_lines}
+
+{svc_detail}
 
 ## Areas served
 {town_lines}
+
+## Questions and answers
+
+{qa}
 
 ## More
 - [FAQ]({url('/faq/')})
@@ -1161,6 +1296,10 @@ ErrorDocument 404 /404.html
 RewriteEngine On
 RewriteCond %{{HTTPS}} off
 RewriteRule ^ https://%{{HTTP_HOST}}%{{REQUEST_URI}} [L,R=301]
+
+# One address per page: /page/index.html goes to /page/
+RewriteCond %{{THE_REQUEST}} \\s/+(?:[^?\\s]*/)?index\\.html[?\\s]
+RewriteRule ^(.*/)?index\\.html$ /$1 [R=301,L]
 {towns_off}
 # Keep build files and notes private
 RewriteRule ^_build(/|$) - [F,L]
@@ -1175,7 +1314,7 @@ RewriteRule (^|/)\\. - [F,L]
   # Pages (and anything not listed below): ask the server for the newest version on every visit
   Header set Cache-Control "no-cache"
   # Styles, scripts, pictures and icons: safe to keep, because build.py gives a changed file a new ?v= address
-  <FilesMatch "\\.(webp|jpg|png|svg|css|js)$">
+  <FilesMatch "\\.(webp|jpg|png|svg|css|js|woff2)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>
@@ -1189,14 +1328,15 @@ RewriteRule (^|/)\\. - [F,L]
 
 def main():
     a = os.path.join(ROOT, "assets")
-    if os.path.isdir(a):
-        shutil.rmtree(a)
-    os.makedirs(a)
-    build_images()
-    build_brand_assets()
+    os.makedirs(a, exist_ok=True)
+    built = {"img": build_images(), "brand": build_brand_assets()}
+    with open(MANIFEST, "w") as f:
+        json.dump(built, f, indent=1, sort_keys=True)
     shutil.copy(os.path.join(HERE, "site.css"), os.path.join(a, "site.css"))
     shutil.copy(os.path.join(HERE, "site.js"), os.path.join(a, "site.js"))
-    shutil.copytree(os.path.join(HERE, "rail"), os.path.join(a, "rail"))
+    for d in ("rail", "fonts"):
+        shutil.rmtree(os.path.join(a, d), ignore_errors=True)
+        shutil.copytree(os.path.join(HERE, d), os.path.join(a, d), ignore=shutil.ignore_patterns("*.txt"))
     css = os.path.join(a, "site.css")  # after the pictures it points to are in place
     with open(css) as f:
         styles = versioned(f.read())
@@ -1213,6 +1353,8 @@ def main():
     page_faq()
     page_404()
     write_meta_files()
+    with open(LASTMOD_FILE, "w") as f:
+        json.dump(LASTMOD, f, indent=1, sort_keys=True)
     print("Built", len(all_paths()) + 1, "pages into", ROOT)
 
 
