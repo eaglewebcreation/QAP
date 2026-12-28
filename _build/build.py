@@ -9,9 +9,11 @@ Everything SEO lives in this file: SITE (business facts), PAGES (per-page title,
 description, H1, schema) and the schema helpers. See _build/SEO-LAUNCH.md for the
 launch checklist. Lines marked TODO need an answer from the client.
 """
+import hashlib
 import html
 import json
 import os
+import re
 import shutil
 from datetime import date
 
@@ -399,7 +401,36 @@ PROJECT_TYPES = [
 # ---------------------------------------------------------------------------
 E = html.escape
 YEAR = date.today().year
-ASSET_V = __import__("datetime").datetime.now().strftime("%Y%m%d%H%M")
+
+
+# ---------------------------------------------------------------------------
+# Always load the newest version: every style, script, picture and icon address
+# carries ?v=<fingerprint of the file>, so a changed file gets a new address.
+# Browsers may then keep those files for 30 days, while pages themselves are
+# rechecked on every visit (see the Cache-Control rules in .htaccess below).
+# ---------------------------------------------------------------------------
+ASSET_REF = re.compile(
+    r'(?<![\w.-])(/assets/[\w/.-]+\.(?:css|js|webp|jpg|png|svg)|/(?:favicon[\w-]*|apple-touch-icon)\.(?:svg|png))(?![\w?.])')
+_FINGERPRINTS = {}
+
+
+def fingerprint(ref):
+    """Hash the hand-made source, not the re-encoded picture, so rebuilds on another machine keep the same address."""
+    if ref not in _FINGERPRINTS:
+        img = re.fullmatch(r"/assets/img/(.+)-\d+\.(?:webp|jpg)", ref)
+        if img:
+            src = os.path.join(HERE, "images", img.group(1) + ".jpg")
+        elif re.match(r"/(favicon|apple-touch-icon)", ref):
+            src = os.path.join(HERE, "logo", "qap-icon.svg")
+        else:
+            src = ROOT + ref
+        with open(src, "rb") as f:
+            _FINGERPRINTS[ref] = hashlib.sha256(f.read()).hexdigest()[:10]
+    return _FINGERPRINTS[ref]
+
+
+def versioned(text):
+    return ASSET_REF.sub(lambda m: f"{m.group(1)}?v={fingerprint(m.group(1))}", text)
 
 
 def url(path):
@@ -586,7 +617,7 @@ def head(title, desc, path, schemas, og_image="/assets/og-image.jpg"):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Public+Sans:wght@400;600;700&family=Roboto+Slab:wght@700;800&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v={ASSET_V}">
+<link rel="stylesheet" href="/assets/site.css">
 {''.join(ld(s) for s in schemas)}
 </head>
 """
@@ -725,7 +756,7 @@ def footer_html():
   <a href="tel:{SITE['tel']}">Call</a>
   <a href="#estimate" class="mb-teal">Free estimate</a>
 </div>
-<script src="/assets/site.js?v={ASSET_V}" defer></script>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>
 """
@@ -737,7 +768,7 @@ def write(path, content):
         out = os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
-        f.write(content)
+        f.write(versioned(content))
 
 
 def faq_list(faqs, cls="faq-list"):
@@ -1120,6 +1151,9 @@ RewriteRule (^|/)\\. - [F,L]
 <IfModule mod_headers.c>
 {noindex}  Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # Pages (and anything not listed below): ask the server for the newest version on every visit
+  Header set Cache-Control "no-cache"
+  # Styles, scripts, pictures and icons: safe to keep, because build.py gives a changed file a new ?v= address
   <FilesMatch "\\.(webp|jpg|png|svg|css|js)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
@@ -1142,6 +1176,11 @@ def main():
     shutil.copy(os.path.join(HERE, "site.css"), os.path.join(a, "site.css"))
     shutil.copy(os.path.join(HERE, "site.js"), os.path.join(a, "site.js"))
     shutil.copytree(os.path.join(HERE, "rail"), os.path.join(a, "rail"))
+    css = os.path.join(a, "site.css")  # after the pictures it points to are in place
+    with open(css) as f:
+        styles = versioned(f.read())
+    with open(css, "w") as f:
+        f.write(styles)
     page_home()
     for s in SERVICES:
         page_service(s)

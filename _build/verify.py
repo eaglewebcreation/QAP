@@ -90,6 +90,19 @@ for i in range(len(keys)):
             if ov >= 0.25:
                 problems.append(f"town overlap {keys[i]} vs {keys[j]}: {ov:.0%}")
 
+# Newest version always loads: pages are rechecked on every visit, and every file they use has a ?v= fingerprint.
+with open(os.path.join(ROOT, ".htaccess")) as f:
+    if 'Header set Cache-Control "no-cache"' not in f.read():
+        problems.append(".htaccess: pages are not set to be rechecked on every visit")
+REF = re.compile(r"(?<![\w.-])/(?:assets/[\w/.-]+|favicon[\w-]*|apple-touch-icon)\.(?:css|js|webp|jpg|png|svg)(\?v=[0-9a-f]{10})?")
+for path in list(pages()) + [os.path.join(ROOT, "assets", n) for n in ("site.css", "site.js")]:
+    with open(path) as f:
+        for m in REF.finditer(f.read()):
+            if not m.group(1):
+                problems.append(f"{os.path.relpath(path, ROOT)}: {m.group(0)} has no ?v= fingerprint")
+            if not os.path.exists(ROOT + m.group(0).split("?")[0]):
+                problems.append(f"{os.path.relpath(path, ROOT)}: {m.group(0)} is missing")
+
 if problems:
     print("\n".join(problems))
     sys.exit(1)

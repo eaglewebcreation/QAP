@@ -123,7 +123,7 @@ p { margin: 0 0 1em; }
 .hero-call-text strong { display: block; font: 900 2.05rem/1 var(--display); letter-spacing: -.02em; white-space: nowrap; }
 .hero-link { display: table; margin-top: 18px; font-weight: 700; color: var(--teal-deep); text-decoration: none; border-bottom: 2px solid rgba(21,177,162,.5); padding-bottom: 2px; }
 .hero-link:hover { border-color: var(--teal); }
-.hero-line { position: relative; height: 44px; background: var(--asphalt) url(/assets/rail/rolled.jpg) 0 0 / 120px; }
+.hero-line { position: relative; height: 44px; background: var(--asphalt) url(/assets/rail/rolled.jpg?v=44317ea9a7) 0 0 / 120px; }
 .hero-line::after { content: ""; position: absolute; left: 0; right: 0; top: 19px; height: 6px; background: repeating-linear-gradient(90deg, var(--stripe) 0 58px, transparent 58px 98px); }
 /* Narrow desktops and tablets on their side: the photo column is slim, so frame the paver */
 @media (min-width: 901px) and (max-width: 1180px) { .hero-media img { object-position: 72% 50%; } }
@@ -405,19 +405,19 @@ p { margin: 0 0 1em; }
   .pave-rail {
     display: block; position: fixed; top: 0; bottom: 0; left: 0; width: var(--rail-w); z-index: 70; overflow: hidden; pointer-events: none;
     /* compacted gravel base still waiting for asphalt (realistic texture, Dec 16) */
-    background: #b6ad9d url(/assets/rail/gravel.jpg) 0 0 / 120px auto repeat;
+    background: #b6ad9d url(/assets/rail/gravel.jpg?v=77e1ad6a13) 0 0 / 120px auto repeat;
     box-shadow: inset -3px 0 0 #d9d5cc, 2px 0 10px -4px rgba(0,0,0,.35);
   }
   .pr-layer { position: absolute; top: 0; bottom: 0; left: 6px; right: 6px; clip-path: inset(0 0 100% 0); will-change: clip-path; }
   /* hot mat just behind the screed */
   .pr-mat {
-    background: #33373b url(/assets/rail/hotmat.jpg) 0 0 / 120px auto repeat;
+    background: #33373b url(/assets/rail/hotmat.jpg?v=f226a439c5) 0 0 / 120px auto repeat;
     box-shadow: inset 2px 0 3px rgba(0,0,0,.45), inset -2px 0 3px rgba(0,0,0,.45);
   }
   /* rolled and finished, with the yellow centerline */
   .pr-done {
     background-color: #1D1F21;
-    background-image: repeating-linear-gradient(180deg, var(--stripe) 0 40px, transparent 40px 68px), url(/assets/rail/rolled.jpg);
+    background-image: repeating-linear-gradient(180deg, var(--stripe) 0 40px, transparent 40px 68px), url(/assets/rail/rolled.jpg?v=44317ea9a7);
     background-size: 5px 100%, 120px auto;
     background-position: center top, 0 0;
     background-repeat: repeat-y, repeat;
@@ -434,7 +434,7 @@ p { margin: 0 0 1em; }
   .pave-rail { background-size: 60px auto; }
   .pr-layer { left: 3px; right: 3px; }
   .pr-mat { background-size: 60px auto; box-shadow: none; }
-  .pr-done { background-size: 2px 100%, 60px auto; box-shadow: none; background-image: repeating-linear-gradient(180deg, var(--stripe) 0 22px, transparent 22px 38px), url(/assets/rail/rolled.jpg); }
+  .pr-done { background-size: 2px 100%, 60px auto; box-shadow: none; background-image: repeating-linear-gradient(180deg, var(--stripe) 0 22px, transparent 22px 38px), url(/assets/rail/rolled.jpg?v=44317ea9a7); }
   .pr-crew { width: calc(var(--rail-w) - 6px); margin-left: calc((var(--rail-w) - 6px) / -2); filter: none; }
 }
 @media print { .pave-rail { display: none !important; } body { padding-left: 0 !important; } }

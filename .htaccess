@@ -18,6 +18,9 @@ RewriteRule (^|/)\. - [F,L]
   Header set X-Robots-Tag "noindex, nofollow"
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # Pages (and anything not listed below): ask the server for the newest version on every visit
+  Header set Cache-Control "no-cache"
+  # Styles, scripts, pictures and icons: safe to keep, because build.py gives a changed file a new ?v= address
   <FilesMatch "\.(webp|jpg|png|svg|css|js)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
