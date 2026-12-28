@@ -448,6 +448,7 @@ def tel_link(cls="", label=None):
 
 IMG_INFO = {}
 HERO_PHOTO = "mountain-home-drive-hero"
+OG_IMAGE = "/assets/og-image-roller.jpg"  # link preview picture (Talon's pick, Dec 28)
 
 
 def build_images():
@@ -502,18 +503,18 @@ def build_brand_assets():
     tmp = "/tmp/qap-logo-og.png"
     cairosvg.svg2png(url=os.path.join(HERE, "logo", "qap-logo-tag.svg"), write_to=tmp, output_width=470)
     logo = Image.open(tmp).convert("RGBA")
-    photo = Image.open(os.path.join(HERE, "images", "mountain-home-drive.jpg")).convert("RGB")
+    photo = Image.open(os.path.join(HERE, "images", "roller-mountain-road.jpg")).convert("RGB")
     pw, ph = photo.size
-    tw, th = 1200, 630
-    scale = max(tw / pw, th / ph)
-    photo = photo.resize((round(pw * scale), round(ph * scale)), Image.LANCZOS)
-    left = (photo.width - tw) // 2
-    top = (photo.height - th) // 2
-    og = photo.crop((left, top, left + tw, top + th)).convert("RGBA")
-    panel = Image.new("RGBA", (540, 630), (243, 242, 238, 245))
-    og.paste(panel, (0, 0), panel)
+    tw, th = 660, 630  # the photo sits beside the panel, never under it
+    ch = ph * 0.95  # 95% of its height, centered across, 60% of the spare height off the top
+    cw = ch * tw / th
+    left, top = (pw - cw) / 2, (ph - ch) * 0.6
+    photo = photo.resize((tw, th), Image.LANCZOS, box=(left, top, left + cw, top + ch))
+    og = Image.new("RGBA", (1200, 630), (243, 242, 238, 255))
+    og.paste(photo, (540, 0))
     og.paste(logo, (35, (630 - logo.height) // 2), logo)
-    og.convert("RGB").save(os.path.join(a, "og-image.jpg"), quality=86)
+    # Texting apps keep the old picture for an address they know, so a new picture needs a new file name.
+    og.convert("RGB").save(os.path.join(ROOT, OG_IMAGE.lstrip("/")), quality=90, optimize=True)
 
 
 # ---------------------------------------------------------------------------
@@ -546,7 +547,7 @@ def business_schema():
         "slogan": SITE["tagline"],
         "url": url("/"),
         "logo": url("/assets/logo/qap-logo-tag.svg"),
-        "image": url("/assets/og-image.jpg"),
+        "image": url(OG_IMAGE),
         "telephone": SITE["tel"],
         "foundingDate": str(SITE["since"]),
         "description": "Family-owned asphalt paving company: driveways, private roads, parking lots, asphalt repair and overlays, and gravel and recycled asphalt hauling.",
@@ -603,7 +604,7 @@ def ld(obj):
 # ---------------------------------------------------------------------------
 # Page shell
 # ---------------------------------------------------------------------------
-def head(title, desc, path, schemas, og_image="/assets/og-image.jpg"):
+def head(title, desc, path, schemas, og_image=OG_IMAGE):
     robots = "noindex, nofollow" if PREVIEW else "index, follow, max-image-preview:large"
     return f"""<!doctype html>
 <html lang="en">
