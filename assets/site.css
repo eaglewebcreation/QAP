@@ -343,6 +343,9 @@ p { margin: 0 0 1em; }
 .compare thead th, .compare thead td { background: var(--asphalt); color: #fff; border-top: 0; font: 800 1.08rem/1.25 var(--display); }
 .compare tbody th { font: 800 1rem/1.35 var(--display); }
 .compare tbody td { color: #393c40; }
+.compare-item h2 { font: inherit; letter-spacing: 0; margin: 0; }
+.compare-item tbody th { padding-left: 22px; }
+.compare-item table { margin-top: 0; border: 0; border-radius: 0 0 calc(var(--r) - 1px) calc(var(--r) - 1px); }
 @media (max-width: 760px) {
   .compare table, .compare tbody, .compare tr, .compare tbody th, .compare tbody td { display: block; }
   .compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -350,6 +353,7 @@ p { margin: 0 0 1em; }
   .compare tbody td { padding: 11px 18px; display: grid; grid-template-columns: 118px 1fr; gap: 12px; }
   .compare tbody td::before { content: attr(data-label); font-weight: 700; color: var(--asphalt); }
   .compare tbody th + td { border-top: 0; }
+  .compare-item tbody th, .compare-item tbody td { padding-left: 22px; padding-right: 22px; }
 }
 .others { padding: 40px 0 60px; }
 .other-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }

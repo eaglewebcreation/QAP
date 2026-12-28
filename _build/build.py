@@ -332,6 +332,7 @@ DETAILS = {
         "links": [("equipment lots", "parking-lot-paving"), ("if you decide to pave later", "asphalt-driveways")],
         "table": {
             "h": "Gravel, recycled asphalt or new asphalt?",
+            "closed": True,  # Talon, Dec 28: hidden until clicked. The Repair table stays in view.
             "cols": ["Gravel", "Recycled asphalt", "New asphalt"],
             "rows": [
                 ("Cost to put in", ["Usually the lowest", "Usually less than new asphalt", "Usually the highest"]),
@@ -1238,11 +1239,16 @@ def compare_table(t):
     rows = "".join(
         f'<tr role="row"><th scope="row" role="rowheader">{E(n)}</th>' + "".join(f'<td role="cell" data-label="{E(c)}">{E(v)}</td>' for c, v in zip(t["cols"], vals)) + "</tr>"
         for n, vals in t["rows"])
+    heading = f'<h2 id="cmp-h">{E(t["h"])}</h2>'
+    table = f'<table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td>{head_row}</tr></thead><tbody role="rowgroup">{rows}</tbody></table>'
+    if t.get("closed"):
+        inner = f'<details class="faq-item compare-item"><summary>{heading}<i aria-hidden="true"></i></summary>{table}</details>'
+    else:
+        inner = f"{heading}\n    {table}"
     return f"""
 <section class="compare" aria-labelledby="cmp-h">
   <div class="wrap">
-    <h2 id="cmp-h">{E(t["h"])}</h2>
-    <table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td>{head_row}</tr></thead><tbody role="rowgroup">{rows}</tbody></table>
+    {inner}
   </div>
 </section>"""
 
