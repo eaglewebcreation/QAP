@@ -30,8 +30,11 @@ BASE_URL = "https://qap-inc.com"  # one main address, no www (what the old site 
 # Off until Hostinger has issued qap-inc.com's security certificate (it can only do that after the domain points
 # to it), so the site opens on http in those first minutes. Then set True, rebuild and push.
 FORCE_HTTPS = PREVIEW or False
-FORM_ACTION = "/estimate.php"  # emails FORM_TO once PREVIEW is False (sends nothing on the preview)
 FORM_TO = "landon@qap-inc.com"  # Landon, Dec 15: send all quotes here
+# Talon, Dec 29: use FormSubmit (mail from the website's own server landed in spam). site.js sends the form; this
+# address is only the way through for a visitor without JavaScript. The first send from qap-inc.com makes FormSubmit
+# email FORM_TO an activation link, and nothing is delivered until it's clicked. The preview sends nothing.
+FORM_ACTION = "#estimate" if PREVIEW else f"https://formsubmit.co/{FORM_TO}"
 
 SITE = {
     "name": "Quality Asphalt Paving",
@@ -934,7 +937,10 @@ def estimate_section(preset=""):
     )
     note = ('<p class="form-note" data-preview>This is a preview, so the form isn\'t connected yet. '
             f'Until launch, call <a href="tel:{SITE["tel"]}">{SITE["phone"]}</a>.</p>') if PREVIEW else ""
-    # LAUNCH: FORM_ACTION must exist on the server and email FORM_TO.
+    hidden = "" if PREVIEW else (
+        '<input type="hidden" name="_subject" value="Estimate request from the website">'
+        '<input type="hidden" name="_template" value="table">'
+        f'<input type="hidden" name="_next" value="{BASE_URL}/?sent=1#estimate">')
     return f"""
 <section class="estimate" id="estimate" aria-labelledby="estimate-h">
   <div class="wrap estimate-grid">
@@ -948,7 +954,7 @@ def estimate_section(preset=""):
         <span class="muted">{SITE['phone']} · {SITE['hours_text']}</span>
       </div>
     </div>
-    <form class="estimate-form" action="{FORM_ACTION}" method="post" data-preview="{str(PREVIEW).lower()}">
+    <form class="estimate-form" action="{FORM_ACTION}" method="post" data-preview="{str(PREVIEW).lower()}">{hidden}
       <div class="field full">
         <label for="f-type">What kind of project?</label>
         <select id="f-type" name="project_type" required>{opts}</select>
@@ -1556,9 +1562,6 @@ RewriteRule (^|/)\\. - [F,L]
 """
     open(os.path.join(ROOT, ".htaccess"), "w").write(ht)
 
-    php = open(os.path.join(HERE, "estimate.php.tpl")).read()
-    php = php.replace("__SEND_TO__", FORM_TO).replace("__LIVE__", "false" if PREVIEW else "true")
-    open(os.path.join(ROOT, "estimate.php"), "w").write(php)
 
 
 def main():

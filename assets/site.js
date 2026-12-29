@@ -107,13 +107,63 @@
     };
     if (l && w && out) { l.addEventListener('input', calc); w.addEventListener('input', calc); }
 
+    var THANKS = "Thanks. We got your request and we'll get back to you.";
+    var status = form.querySelector('.form-status');
+    var button = form.querySelector('button[type="submit"]');
+    var sending = false;
+    var say = function (t) { if (status) status.textContent = t; };
+    var val = function (n) { var f = form.elements[n]; return f ? String(f.value).trim() : ''; };
+    /* up to 5 requests an hour from one visitor */
+    var recent = function () {
+      try { return JSON.parse(localStorage.getItem('qapSent') || '[]').filter(function (t) { return t > Date.now() - 3600000; }); } catch (err) { return []; }
+    };
+    if (/[?&]sent=1/.test(location.search)) say(THANKS);
+
     form.addEventListener('submit', function (e) {
-      var status = form.querySelector('.form-status');
       if (form.querySelector('[name="_honey"]').value) { e.preventDefault(); return; }
       if (form.getAttribute('data-preview') === 'true') {
         e.preventDefault();
         if (status) status.textContent = 'Thanks. This preview form is not connected yet, so nothing was sent. Please call (307) 587-7283.';
+        return;
       }
+      if (!window.fetch || !window.AbortController) return; /* old browser: the form posts by itself */
+      e.preventDefault();
+      if (sending) return;
+      if (!/\d{3}.*\d{4}/.test(val('phone'))) { say('Please add a phone number with the area code.'); form.elements.phone.focus(); return; }
+      var past = recent();
+      if (past.length >= 5) { say('That is a lot of requests in one hour. Please call (307) 587-7283.'); return; }
+      var pick = form.elements.project_type;
+      var size = val('length_ft') && val('width_ft') ? val('length_ft') + ' x ' + val('width_ft') + ' ft' : '(not given)';
+      var data = {
+        _subject: 'Estimate request: ' + val('name'), _template: 'table', _captcha: 'false',
+        Project: pick.options[pick.selectedIndex].text, Name: val('name'), Phone: val('phone'),
+        Email: val('email') || '(none given)', Location: val('location'), Size: size, Notes: val('message') || '(nothing written)'
+      };
+      if (val('email')) data._replyto = val('email');
+      sending = true; button.disabled = true; say('Sending...');
+      var done = function (text, clear) {
+        if (!sending) return;
+        sending = false; button.disabled = false; say(text);
+        if (clear) { form.reset(); if (out) out.textContent = 'feet'; }
+      };
+      /* FormSubmit can take over a minute to answer, though the request still goes through */
+      var ctl = new AbortController();
+      var timer = setTimeout(function () {
+        done("Thanks. Your request is on its way. If you don't hear back within one business day, please call (307) 587-7283.", true);
+        ctl.abort();
+      }, 12000);
+      try { localStorage.setItem('qapSent', JSON.stringify(past.concat(Date.now()))); } catch (err) {}
+      fetch('https://formsubmit.co/ajax/' + form.action.split('/').pop(), {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl.signal
+      }).then(function (r) { return r.json().then(function (j) { return r.ok && String(j.success) === 'true'; }); })
+        .then(function (ok) {
+          clearTimeout(timer);
+          if (ok) done(THANKS, true);
+          else done("That didn't go through. Please call (307) 587-7283.");
+        }).catch(function () {
+          clearTimeout(timer);
+          done("That didn't go through. Please call (307) 587-7283.");
+        });
     });
   }
 
