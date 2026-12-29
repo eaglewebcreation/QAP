@@ -916,7 +916,9 @@ def estimate_section(preset=""):
         f'<option value="{v}"{" selected" if v == preset else ""}>{E(l)}</option>' for v, l in PROJECT_TYPES
     )
     note = ('<p class="form-note" data-preview>This is a preview, so the form isn\'t connected yet. '
-            f'Until launch, call <a href="tel:{SITE["tel"]}">{SITE["phone"]}</a>.</p>') if PREVIEW else ""
+            f'Until launch, call <a href="tel:{SITE["tel"]}">{SITE["phone"]}</a>.</p>'
+            '<p class="form-note">Preview only, see the pop-ups: <button type="button" data-show-result="sent">Request sent</button> '
+            '<button type="button" data-show-result="failed">Didn\'t send</button></p>') if PREVIEW else ""
     # LAUNCH: FORM_ACTION must exist on the server and email FORM_TO.
     return f"""
 <section class="estimate" id="estimate" aria-labelledby="estimate-h">

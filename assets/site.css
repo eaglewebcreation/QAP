@@ -279,6 +279,28 @@ p { margin: 0 0 1em; }
 .form-foot { display: grid; gap: 10px; justify-items: start; }
 .form-note { font-size: .9rem; color: var(--gray-2); margin: 0; }
 .form-status { margin: 0; font-weight: 700; color: var(--teal-deep); }
+/* Form result pop-up */
+.form-pop { width: min(470px, calc(100vw - 36px)); max-height: calc(100vh - 36px); padding: 0; border: 0; border-radius: 10px; overflow: auto; background: #fff; color: var(--asphalt); box-shadow: 0 30px 70px -20px rgba(29,31,33,.7); overscroll-behavior: contain; }
+.form-pop::backdrop { background: rgba(29,31,33,.62); }
+.form-pop[open] { animation: pop-in .22s ease-out; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+html.pop-open { overflow: hidden; scrollbar-gutter: stable; }
+.pop-card { padding: 34px clamp(22px, 6vw, 40px) 30px; border-top: 8px solid var(--teal); text-align: center; }
+.is-failed .pop-card { border-top-color: var(--stripe); }
+.pop-icon { display: block; width: 72px; height: 72px; margin: 0 auto 20px; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pop-icon circle { fill: var(--teal); stroke: none; }
+.is-failed .pop-icon { stroke: var(--asphalt); }
+.is-failed .pop-icon circle { fill: var(--stripe); }
+.form-pop h2 { font-size: clamp(1.55rem, 5vw, 1.85rem); line-height: 1.12; margin: 0 0 12px; text-wrap: balance; }
+.form-pop h2:focus { outline: none; }
+.form-pop p { margin: 0; color: #33363a; text-wrap: balance; }
+.form-pop p a { font-weight: 700; white-space: nowrap; }
+.form-pop .pop-note { margin-top: 12px; font-size: .92rem; color: var(--gray-2); }
+.pop-buttons { display: grid; gap: 8px; margin-top: 26px; }
+.pop-buttons .btn { width: 100%; }
+.pop-call { font-size: 1.22rem; padding: 20px 16px; white-space: nowrap; }
+.pop-close { font: 700 1rem/1 var(--body); color: var(--asphalt); background: none; border: 0; border-radius: var(--r); padding: 15px; cursor: pointer; }
+.pop-close:hover { background: var(--concrete); }
 .estimate-form.flash { animation: flash 1.2s ease; }
 @keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(21,177,162,.6); } 100% { box-shadow: 0 0 0 18px rgba(21,177,162,0), var(--shadow); } }
 @media (max-width: 900px) { .estimate-grid { grid-template-columns: 1fr; gap: 28px; } .estimate { padding: 60px 0; } }
