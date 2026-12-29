@@ -596,7 +596,7 @@ def tel_link(cls="", label=None):
 
 IMG_INFO = {}
 HERO_PHOTO = "mountain-home-drive-hero"
-OG_IMAGE = "/assets/og-image-roller.jpg"  # link preview picture (Talon's pick, Dec 28)
+OG_IMAGE = "/assets/og-image-mountain-home.jpg"  # link preview picture (Talon's pick, Dec 29), made from _build/link-preview.jpg
 
 
 MANIFEST = os.path.join(HERE, "built-files.json")  # source fingerprint of every encoded picture and icon
@@ -611,7 +611,7 @@ def sha(path):
         return hashlib.sha256(f.read()).hexdigest()[:16]
 
 
-OG_ALT = "Quality Asphalt Paving logo beside a roller compacting new asphalt on a hillside road"
+OG_ALT = "New asphalt driveway winding up to a log home with mountains behind it, with the Quality Asphalt Paving logo"
 
 
 def build_images():
@@ -662,11 +662,13 @@ def pic(name, alt, cls="", sizes="100vw", eager=False):
 
 
 def build_brand_assets():
-    """Logos, icons and the link preview picture. Redrawn only when a logo or the preview photo changed."""
+    """Logos, icons and the link preview picture. Logos and icons are redrawn only when a logo changed."""
     a = os.path.join(ROOT, "assets")
+    # The link preview picture is finished art (1200 x 630, logo included), so it's copied as it is.
+    # Texting apps keep the old picture for an address they know, so a new picture needs a new file name.
+    shutil.copyfile(os.path.join(HERE, "link-preview.jpg"), os.path.join(ROOT, OG_IMAGE.lstrip("/")))
     sources = [os.path.join(HERE, "logo", f) for f in sorted(os.listdir(os.path.join(HERE, "logo")))]
-    sources.append(os.path.join(HERE, "images", "roller-mountain-road.jpg"))
-    made = [os.path.join(ROOT, f) for f in ("favicon.svg", "favicon-64.png", "apple-touch-icon.png", "assets/icon-512.png", OG_IMAGE.lstrip("/"))]
+    made = [os.path.join(ROOT, f) for f in ("favicon.svg", "favicon-64.png", "apple-touch-icon.png", "assets/icon-512.png")]
     now = "-".join(sha(f) for f in sources)
     if load_json(MANIFEST).get("brand") == now and all(os.path.exists(f) for f in made):
         return now
@@ -683,22 +685,6 @@ def build_brand_assets():
         bg = Image.new("RGBA", (size, size), (255, 255, 255, 255) if size != 64 else (0, 0, 0, 0))
         bg.paste(im, ((size - im.width) // 2, (size - im.height) // 2), im)
         bg.save(os.path.join(ROOT if name != "icon-512.png" else a, name))
-    # Social share image: photo with the full logo on a light panel.
-    tmp = "/tmp/qap-logo-og.png"
-    cairosvg.svg2png(url=os.path.join(HERE, "logo", "qap-logo-tag.svg"), write_to=tmp, output_width=470)
-    logo = Image.open(tmp).convert("RGBA")
-    photo = Image.open(os.path.join(HERE, "images", "roller-mountain-road.jpg")).convert("RGB")
-    pw, ph = photo.size
-    tw, th = 660, 630  # the photo sits beside the panel, never under it
-    ch = ph * 0.95  # 95% of its height, centered across, 60% of the spare height off the top
-    cw = ch * tw / th
-    left, top = (pw - cw) / 2, (ph - ch) * 0.6
-    photo = photo.resize((tw, th), Image.LANCZOS, box=(left, top, left + cw, top + ch))
-    og = Image.new("RGBA", (1200, 630), (243, 242, 238, 255))
-    og.paste(photo, (540, 0))
-    og.paste(logo, (35, (630 - logo.height) // 2), logo)
-    # Texting apps keep the old picture for an address they know, so a new picture needs a new file name.
-    og.convert("RGB").save(os.path.join(ROOT, OG_IMAGE.lstrip("/")), quality=90, optimize=True)
     return now
 
 
