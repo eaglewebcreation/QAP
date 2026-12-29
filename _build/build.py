@@ -29,7 +29,7 @@ PREVIEW = False  # this branch is the live version for qap-inc.com; main stays t
 BASE_URL = "https://qap-inc.com"  # one main address, no www (what the old site and Google use)
 # Off until Hostinger has issued qap-inc.com's security certificate (it can only do that after the domain points
 # to it), so the site opens on http in those first minutes. Then set True, rebuild and push.
-FORCE_HTTPS = PREVIEW or False
+FORCE_HTTPS = True  # certificate active since Dec 29, 2026
 FORM_TO = "landon@qap-inc.com"  # Landon, Dec 15: send all quotes here
 # Talon, Dec 29: use FormSubmit (mail from the website's own server landed in spam). site.js sends the form; this
 # address is only the way through for a visitor without JavaScript. The first send from qap-inc.com makes FormSubmit
