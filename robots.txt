@@ -1,3 +1,4 @@
-# Preview site: keep out of search until launch.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://qap-inc.com/sitemap.xml

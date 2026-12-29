@@ -6,7 +6,7 @@
  */
 
 const SEND_TO   = 'landon@qap-inc.com';
-const LIVE      = false;   // false on the preview, true after launch
+const LIVE      = true;   // false on the preview, true after launch
 // Hostinger only sends mail from a mailbox on the hosting account.
 const SEND_FROM = 'talon@eaglewebcreation.com';
 const FROM_NAME = 'Quality Asphalt Paving website';

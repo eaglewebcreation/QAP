@@ -4,12 +4,26 @@ DirectoryIndex index.html
 ErrorDocument 404 /404.html
 
 RewriteEngine On
+# The security certificate check has to reach its own file, whatever the rules below say
+RewriteRule ^\.well-known/ - [L]
+# One main address: www goes straight to qap-inc.com
+RewriteCond %{HTTP_HOST} ^www\.qap\-inc\.com$ [NC]
+RewriteRule ^ https://qap-inc.com%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # One address per page: /page/index.html goes to /page/
 RewriteCond %{THE_REQUEST} \s/+(?:[^?\s]*/)?index\.html[?\s]
 RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+
+# Old site: forward its sitemap, and common page names, to the matching new page
+RewriteRule ^sitemap\.website\.xml$ /sitemap.xml [R=301,L]
+RewriteRule ^(?:home|about|about-us|gallery|photo-gallery|photos|services|m|f)/?$ / [R=301,L,NC]
+RewriteRule ^(?:contact|contact-us|quote|get-a-quote|estimate)/?$ /#estimate [R=301,L,NC,NE]
+RewriteRule ^(?:driveways)/?$ /asphalt-driveways/ [R=301,L,NC]
+RewriteRule ^(?:parking-lots|commercial)/?$ /parking-lot-paving/ [R=301,L,NC]
+RewriteRule ^(?:repair|patching)/?$ /asphalt-repair/ [R=301,L,NC]
+RewriteRule ^(?:gravel)/?$ /gravel-recycled-asphalt/ [R=301,L,NC]
 
 # Town pages are hidden: send their old addresses to the towns list on the FAQ page (302, so they can come back)
 RewriteRule ^asphalt-paving-[a-z-]+-wy(/|$) /faq/#towns-h [R=302,L,NE]
@@ -22,7 +36,6 @@ RewriteRule (^|/)\. - [F,L]
 </FilesMatch>
 
 <IfModule mod_headers.c>
-  Header set X-Robots-Tag "noindex, nofollow"
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   # Pages (and anything not listed below): ask the server for the newest version on every visit
