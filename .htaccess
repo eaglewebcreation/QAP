@@ -8,9 +8,7 @@ RewriteEngine On
 RewriteRule ^\.well-known/ - [L]
 # One main address: www goes straight to qap-inc.com
 RewriteCond %{HTTP_HOST} ^www\.qap\-inc\.com$ [NC]
-RewriteRule ^ https://qap-inc.com%{REQUEST_URI} [L,R=301]
-RewriteCond %{HTTPS} off
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteRule ^ %{REQUEST_SCHEME}://qap-inc.com%{REQUEST_URI} [L,R=302]
 
 # One address per page: /page/index.html goes to /page/
 RewriteCond %{THE_REQUEST} \s/+(?:[^?\s]*/)?index\.html[?\s]

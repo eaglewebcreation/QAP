@@ -27,6 +27,9 @@ ROOT = os.path.dirname(HERE)
 # ---------------------------------------------------------------------------
 PREVIEW = False  # this branch is the live version for qap-inc.com; main stays the preview. LAUNCH: set False -> drops noindex, preview banner, robots Disallow; form goes live
 BASE_URL = "https://qap-inc.com"  # one main address, no www (what the old site and Google use)
+# Off until Hostinger has issued qap-inc.com's security certificate (it can only do that after the domain points
+# to it), so the site opens on http in those first minutes. Then set True, rebuild and push.
+FORCE_HTTPS = PREVIEW or False
 FORM_ACTION = "/estimate.php"  # emails FORM_TO once PREVIEW is False (sends nothing on the preview)
 FORM_TO = "landon@qap-inc.com"  # Landon, Dec 15: send all quotes here
 
@@ -1503,8 +1506,11 @@ RewriteRule ^asphalt-paving-[a-z-]+-wy(/|$) /faq/#towns-h [R=302,L,NE]
     host = BASE_URL.split("//")[1]
     one_host = "" if PREVIEW else f"""# One main address: www goes straight to {host}
 RewriteCond %{{HTTP_HOST}} ^www\\.{re.escape(host)}$ [NC]
-RewriteRule ^ https://{host}%{{REQUEST_URI}} [L,R=301]
+RewriteRule ^ {"https" if FORCE_HTTPS else "%{REQUEST_SCHEME}"}://{host}%{{REQUEST_URI}} [L,R={"301" if FORCE_HTTPS else "302"}]
 """
+    to_https = """RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+""" if FORCE_HTTPS else ""
     # The old GoDaddy site was one page (checked Dec 29: its sitemap, menu and links), so only "/" was ever listed.
     # Its sitemap file moves for good; the usual page names are forwarded too in case someone saved or guessed one.
     old_site = "" if PREVIEW else """
@@ -1525,9 +1531,7 @@ ErrorDocument 404 /404.html
 RewriteEngine On
 # The security certificate check has to reach its own file, whatever the rules below say
 RewriteRule ^\\.well-known/ - [L]
-{one_host}RewriteCond %{{HTTPS}} off
-RewriteRule ^ https://%{{HTTP_HOST}}%{{REQUEST_URI}} [L,R=301]
-
+{one_host}{to_https}
 # One address per page: /page/index.html goes to /page/
 RewriteCond %{{THE_REQUEST}} \\s/+(?:[^?\\s]*/)?index\\.html[?\\s]
 RewriteRule ^(.*/)?index\\.html$ /$1 [R=301,L]
