@@ -107,7 +107,6 @@
     };
     if (l && w && out) { l.addEventListener('input', calc); w.addEventListener('input', calc); }
 
-    var THANKS = "Thanks. We got your request and we'll get back to you.";
     var status = form.querySelector('.form-status');
     var button = form.querySelector('button[type="submit"]');
     var sending = false;
@@ -117,21 +116,78 @@
     var recent = function () {
       try { return JSON.parse(localStorage.getItem('qapSent') || '[]').filter(function (t) { return t > Date.now() - 3600000; }); } catch (err) { return []; }
     };
-    if (/[?&]sent=1/.test(location.search)) say(THANKS);
+
+    /* The result opens as a pop-up, so nobody misses whether the request went through.
+       It stays until it's closed: the button, a tap outside or the Escape key. */
+    var TEL = '<a href="tel:+13075877283">(307) 587-7283</a>';
+    var RESULT = {
+      sent: {
+        title: 'Thanks, your request is on its way',
+        text: "If you don't hear back within one business day, please call the office at " + TEL + '.',
+        icon: '<path d="M14 25.5l7 7 14-15.5"/>',
+        buttons: '<button class="btn btn-teal" type="button" data-close>Close</button>'
+      },
+      failed: {
+        title: "Your request didn't go through",
+        text: 'Please call the office and tell us about your project.',
+        icon: '<path d="M24 13v14M24 34.5v.5"/>',
+        buttons: '<a class="btn btn-teal pop-call" href="tel:+13075877283">Call (307) 587-7283</a>' +
+          '<button class="pop-close" type="button" data-close>Close</button>'
+      }
+    };
+    var showResult = function (kind, back, note) {
+      var r = RESULT[kind];
+      var box = document.createElement('dialog');
+      if (!box.showModal) { say((r.title + '. ' + r.text).replace(/<[^>]+>/g, '')); return; } /* old browser: the line under the button */
+      say('');
+      var old = document.querySelector('.form-pop');
+      if (old) old.remove(); /* a later answer takes the place of the first */
+      box.className = 'form-pop is-' + kind;
+      box.setAttribute('aria-labelledby', 'pop-title');
+      box.setAttribute('aria-describedby', 'pop-text');
+      box.innerHTML = '<div class="pop-card"><svg class="pop-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/>' + r.icon + '</svg>' +
+        '<h2 id="pop-title" tabindex="-1">' + r.title + '</h2><p id="pop-text">' + r.text + '</p>' +
+        (note ? '<p class="pop-note">' + note + '</p>' : '') + '<div class="pop-buttons">' + r.buttons + '</div></div>';
+      document.body.appendChild(box);
+      /* someone still tapping the page while it sent shouldn't close this before seeing it */
+      var opened = Date.now(), outside = false;
+      box.addEventListener('pointerdown', function (e) { outside = e.target === box; });
+      box.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close]') || (e.target === box && outside && Date.now() - opened > 700)) box.close();
+      });
+      box.addEventListener('close', function () {
+        document.documentElement.classList.remove('pop-open');
+        box.remove();
+        if (back) back.focus({ preventScroll: true });
+      });
+      /* hold the page still, with room for the scrollbar so nothing shifts */
+      if (!old) document.documentElement.style.setProperty('--pop-gap', window.innerWidth - document.documentElement.clientWidth + 'px');
+      document.documentElement.classList.add('pop-open');
+      box.showModal();
+      box.querySelector('h2').focus({ preventScroll: true }); /* read out first, and a second press of Enter can't close it */
+    };
+    if (/[?&]sent=1/.test(location.search)) { /* back from FormSubmit's own page */
+      if (window.history && history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+      showResult('sent');
+    }
+    /* preview only: look at each pop-up without sending anything */
+    form.querySelectorAll('[data-show-result]').forEach(function (b) {
+      b.addEventListener('click', function () { showResult(b.getAttribute('data-show-result'), b); });
+    });
 
     form.addEventListener('submit', function (e) {
       if (form.querySelector('[name="_honey"]').value) { e.preventDefault(); return; }
       if (form.getAttribute('data-preview') === 'true') {
         e.preventDefault();
-        if (status) status.textContent = 'Thanks. This preview form is not connected yet, so nothing was sent. Please call (307) 587-7283.';
+        showResult('sent', button, 'This is the preview site, so nothing was sent.');
         return;
       }
-      if (!window.fetch || !window.AbortController) return; /* old browser: the form posts by itself */
+      if (!window.fetch) return; /* old browser: the form posts by itself */
       e.preventDefault();
       if (sending) return;
       if (!/\d{3}.*\d{4}/.test(val('phone'))) { say('Please add a phone number with the area code.'); form.elements.phone.focus(); return; }
       var past = recent();
-      if (past.length >= 5) { say('That is a lot of requests in one hour. Please call (307) 587-7283.'); return; }
+      if (past.length >= 5) { showResult('failed', button); return; }
       var pick = form.elements.project_type;
       var size = val('length_ft') && val('width_ft') ? val('length_ft') + ' x ' + val('width_ft') + ' ft' : '(not given)';
       var data = {
@@ -141,29 +197,30 @@
       };
       if (val('email')) data._replyto = val('email');
       sending = true; button.disabled = true; say('Sending...');
-      var done = function (text, clear) {
-        if (!sending) return;
-        sending = false; button.disabled = false; say(text);
-        if (clear) { form.reset(); if (out) out.textContent = 'feet'; }
+      var shown = '';
+      var done = function (kind) {
+        if (shown === kind) return;
+        if (!shown) { sending = false; button.disabled = false; }
+        if (kind === 'sent') { form.reset(); if (out) out.textContent = 'feet'; }
+        shown = kind;
+        showResult(kind, button);
       };
-      /* FormSubmit can take over a minute to answer, though the request still goes through */
-      var ctl = new AbortController();
-      var timer = setTimeout(function () {
-        done("Thanks. Your request is on its way. If you don't hear back within one business day, please call (307) 587-7283.", true);
-        ctl.abort();
-      }, 12000);
+      /* FormSubmit can take up to two minutes to answer. Never cancel the request: say it's on its way after a
+         short wait, and if FormSubmit does turn it down later, the pop-up changes to say so. */
+      var timer = setTimeout(function () { done('sent'); }, 8000);
       try { localStorage.setItem('qapSent', JSON.stringify(past.concat(Date.now()))); } catch (err) {}
       fetch('https://formsubmit.co/ajax/' + form.action.split('/').pop(), {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl.signal
-      }).then(function (r) { return r.json().then(function (j) { return r.ok && String(j.success) === 'true'; }); })
-        .then(function (ok) {
-          clearTimeout(timer);
-          if (ok) done(THANKS, true);
-          else done("That didn't go through. Please call (307) 587-7283.");
-        }).catch(function () {
-          clearTimeout(timer);
-          done("That didn't go through. Please call (307) 587-7283.");
-        });
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), keepalive: true
+      }).then(function (r) {
+        return r.json().then(function (j) { return r.ok && String(j.success) === 'true'; }, function () { return false; });
+      }).then(function (ok) {
+        clearTimeout(timer);
+        done(ok ? 'sent' : 'failed');
+      }).catch(function () {
+        /* no answer at all: only a quick one means it never left */
+        clearTimeout(timer);
+        if (!shown) done('failed');
+      });
     });
   }
 
