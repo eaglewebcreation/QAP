@@ -9,7 +9,7 @@
 - Paving season: typically April to November
 - Warranty: 1 year
 - Free estimates: call, or send the form at https://qap.eaglewebcreation.com/#estimate
-- Last updated: 2026-12-28
+- Last updated: 2026-12-29
 
 ## Services
 
@@ -80,7 +80,7 @@ Patch, overlay or replace?
 |---|---|---|---|
 | When it fits | A few bad spots, and the rest is solid | The surface is worn, but the base is still solid | The base has failed, or cracks run across most of it |
 | What we do | Cut out and refill the bad areas | Put a new layer of asphalt on top | Take it out, rebuild the base and pave new |
-| Cost | Usually the lowest | Usually in between | Usually the highest |
+| Cost | More per square foot, but usually less overall than replacing | The cheapest way to pave, since it uses less asphalt | Usually the highest overall |
 
 ### [Gravel & recycled asphalt](https://qap.eaglewebcreation.com/gravel-recycled-asphalt/)
 We haul and install gravel and recycled asphalt products. Recycled asphalt, also called millings, packs hard into a firm surface with less dust than gravel, for less than the cost of new asphalt. It works well on driveways, shop yards, equipment lots and ranch roads, and it makes a solid base if you decide to pave later.
@@ -102,9 +102,11 @@ What affects the price:
 
 Gravel, recycled asphalt or new asphalt?
 
+Gravel and recycled asphalt cost the least per square foot, and new asphalt costs more.
+
 |  | Gravel | Recycled asphalt | New asphalt |
 |---|---|---|---|
-| Cost to put in | Usually the lowest | Usually less than new asphalt | Usually the highest |
+| Cost per square foot | Lowest, along with recycled asphalt | Lowest, along with gravel | Higher |
 | Surface | Loose | Packs firm | Smooth |
 | Dust | The most | Less than gravel | Very little |
 | Upkeep | Regrading as it ruts | Occasional grading | Patch cracks and holes early |
@@ -199,7 +201,7 @@ Usually. Standing water means the grade is off or a spot has settled. We find th
 Yes. Estimates are free, and we can put the scope of work and the price in writing. Every commercial job is different, so tell us what you need the estimate to cover.
 
 **Should I patch, or do I need a whole new surface?**
-If the trouble is in a few spots and the rest is solid, patching makes sense. If cracks run across most of the surface, an overlay or new pavement usually costs less over time. We'll show you what we see.
+If the trouble is in a few spots and the rest is solid, patching makes sense. If cracks run across most of the surface, an overlay or new pavement usually makes more sense. A patch usually costs more per square foot, but less overall than tearing out and replacing, because the area is small. An overlay is the cheapest way to pave, since it uses less asphalt than replacing it. We'll show you what we see.
 
 **When is the best time of year for asphalt repair?**
 Asphalt goes down in warm weather, so our paving season typically runs from April to November. You can call any time of year to get on the schedule.
@@ -214,7 +216,7 @@ Most come back because water got under the asphalt. A lasting repair removes the
 It's old asphalt that has been ground up. Once it's laid and packed, it binds back together into a firm surface that sheds water and makes less dust than gravel.
 
 **Which is better, gravel or recycled asphalt?**
-It depends on the use. Gravel usually costs the least to put down. Recycled asphalt packs firmer and makes less dust, so it suits drives and yards that see daily traffic.
+It depends on the use. Both cost less per square foot than new asphalt. Recycled asphalt packs firmer and makes less dust, so it suits drives and yards that see daily traffic.
 
 **Is recycled asphalt a good step before paving?**
 It can be. A packed recycled asphalt base gives you a solid surface to drive on now and a good base if you pave later.

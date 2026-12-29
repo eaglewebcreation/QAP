@@ -210,7 +210,7 @@ SERVICES = [
         ],
         "faqs": [
             ("Should I patch, or do I need a whole new surface?",
-             "If the trouble is in a few spots and the rest is solid, patching makes sense. If cracks run across most of the surface, an overlay or new pavement usually costs less over time. We'll show you what we see."),
+             "If the trouble is in a few spots and the rest is solid, patching makes sense. If cracks run across most of the surface, an overlay or new pavement usually makes more sense. A patch usually costs more per square foot, but less overall than tearing out and replacing, because the area is small. An overlay is the cheapest way to pave, since it uses less asphalt than replacing it. We'll show you what we see."),
             ("When is the best time of year for asphalt repair?",
              "Asphalt goes down in warm weather, so our paving season typically runs from April to November. You can call any time of year to get on the schedule."),
             ("Do you take small patch jobs?",
@@ -245,7 +245,7 @@ SERVICES = [
             ("What is recycled asphalt?",
              "It's old asphalt that has been ground up. Once it's laid and packed, it binds back together into a firm surface that sheds water and makes less dust than gravel."),
             ("Which is better, gravel or recycled asphalt?",
-             "It depends on the use. Gravel usually costs the least to put down. Recycled asphalt packs firmer and makes less dust, so it suits drives and yards that see daily traffic."),
+             "It depends on the use. Both cost less per square foot than new asphalt. Recycled asphalt packs firmer and makes less dust, so it suits drives and yards that see daily traffic."),
             ("Is recycled asphalt a good step before paving?",
              "It can be. A packed recycled asphalt base gives you a solid surface to drive on now and a good base if you pave later."),
             ("Do you deliver material only, or install it too?",
@@ -255,7 +255,7 @@ SERVICES = [
 ]
 
 # Heading, click-to-open steps and price factors, links inside the text, and comparison tables (Talon, Dec 28: "make the changes").
-# Costs in the tables stay general until Landon checks them.
+# Cost wording is Landon's (Dec 29 email, approved by Talon). He doesn't rank gravel against recycled asphalt, or a patch's total against an overlay's.
 DETAILS = {
     "asphalt-driveways": {
         "covers": "What our driveway paving covers",
@@ -313,7 +313,7 @@ DETAILS = {
             "rows": [
                 ("When it fits", ["A few bad spots, and the rest is solid", "The surface is worn, but the base is still solid", "The base has failed, or cracks run across most of it"]),
                 ("What we do", ["Cut out and refill the bad areas", "Put a new layer of asphalt on top", "Take it out, rebuild the base and pave new"]),
-                ("Cost", ["Usually the lowest", "Usually in between", "Usually the highest"]),
+                ("Cost", ["More per square foot, but usually less overall than replacing", "The cheapest way to pave, since it uses less asphalt", "Usually the highest overall"]),
             ],
         },
     },
@@ -333,9 +333,10 @@ DETAILS = {
         "links": [("equipment lots", "parking-lot-paving"), ("if you decide to pave later", "asphalt-driveways")],
         "table": {
             "h": "Gravel, recycled asphalt or new asphalt?",
+            "a": "Gravel and recycled asphalt cost the least per square foot, and new asphalt costs more.",
             "cols": ["Gravel", "Recycled asphalt", "New asphalt"],
             "rows": [
-                ("Cost to put in", ["Usually the lowest", "Usually less than new asphalt", "Usually the highest"]),
+                ("Cost per square foot", ["Lowest, along with recycled asphalt", "Lowest, along with gravel", "Higher"]),
                 ("Surface", ["Loose", "Packs firm", "Smooth"]),
                 ("Dust", ["The most", "Less than gravel", "Very little"]),
                 ("Upkeep", ["Regrading as it ruts", "Occasional grading", "Patch cracks and holes early"]),
@@ -421,7 +422,7 @@ TOWN_COPY = {
             ("Do you cover both Greybull and Basin?",
              "Yes, along with the rural property around them in Big Horn County. Send the address with your estimate request and we'll set up a visit."),
             ("What's a good surface for an equipment yard?",
-             "It depends on the load and the budget. Packed gravel costs the least, recycled asphalt is firmer with less dust, and new asphalt is the smoothest and the easiest to plow."),
+             "It depends on the load and the budget. Gravel and recycled asphalt cost the least per square foot, recycled asphalt is firmer with less dust, and new asphalt is the smoothest and the easiest to plow."),
             ("Our approach is breaking up where trucks turn in. Can you repair it?",
              "Yes. Turning wheels are hard on edges, so we cut back to solid asphalt, rebuild the base in that spot and repave it."),
         ],
@@ -810,7 +811,7 @@ def with_table(slug, faqs):
     if not t:
         return faqs
     q = t.get("joins", t["h"])
-    answer = dict(faqs).get(q, "")
+    answer = dict(faqs).get(q, t.get("a", ""))
     assert answer or "joins" not in t, f"{slug}: the question the table joins is gone"
     return [f for f in faqs if f[0] != q] + [(q, answer, t)]
 
@@ -1435,7 +1436,7 @@ def all_paths():
 
 
 def md_table(t):
-    return (f"\n\n{t['h']}\n\n|  | " + " | ".join(t["cols"]) + " |\n|" + "---|" * (len(t["cols"]) + 1) + "\n"
+    return (f"\n\n{t['h']}\n\n" + (t["a"] + "\n\n" if "a" in t else "") + "|  | " + " | ".join(t["cols"]) + " |\n|" + "---|" * (len(t["cols"]) + 1) + "\n"
             + "\n".join(f"| {n} | " + " | ".join(v) + " |" for n, v in t["rows"]))
 
 
