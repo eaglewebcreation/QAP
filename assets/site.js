@@ -158,6 +158,8 @@
         box.remove();
         if (back) back.focus({ preventScroll: true });
       });
+      /* hold the page still, with room for the scrollbar so nothing shifts */
+      document.documentElement.style.setProperty('--pop-gap', window.innerWidth - document.documentElement.clientWidth + 'px');
       document.documentElement.classList.add('pop-open');
       box.showModal();
       box.querySelector('h2').focus({ preventScroll: true }); /* read out first, and a second press of Enter can't close it */
