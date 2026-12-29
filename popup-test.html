@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Pop-up test</title>
+<meta name="description" content="Temporary check of the form pop-up."><style>body{margin:0;font:14px system-ui}iframe{border:0;display:block}</style></head><body>
+<iframe id="f" title="site"></iframe><pre id="log">waiting</pre>
+<script>
+/* Temporary. Runs the live form code on the preview page with made-up answers; fetch is replaced first, so nothing is sent. */
+var q=new URLSearchParams(location.search),f=document.getElementById('f'),k=q.get('case')||'ok',calls=[];
+f.width=q.get('w')||390;f.height=q.get('h')||760;f.src='/?t='+Date.now()+(k==='back'?'&sent=1':'')+'#estimate';
+f.onload=function(){var w=f.contentWindow,d=w.document,form=d.querySelector('.estimate-form'),t0;
+ w.fetch=function(u,o){calls.push(u);return new Promise(function(ok,no){
+  if(k==='slow'){o.signal.addEventListener('abort',function(){no(new Error('abort'))});return;}
+  if(k==='offline'){setTimeout(function(){no(new TypeError('x'))},400);return;}
+  var yes=k==='ok';setTimeout(function(){ok(new w.Response(JSON.stringify({success:yes?'true':'false'}),{status:k==='limited'?429:200}))},400);});};
+ form.setAttribute('data-preview','false');
+ w.localStorage.setItem('qapSent',JSON.stringify(k==='five'?[1,2,3,4,5].map(function(){return Date.now()}):[]));
+ if(k!=='back'){form.elements.project_type.selectedIndex=1;form.elements.name.value='Test';form.elements.phone.value=k==='nophone'?'12':'3075550100';form.elements.location.value='Test road';
+ form.elements.length_ft.value='10';t0=Date.now();form.querySelector('[type=submit]').focus();form.querySelector('[type=submit]').click();}
+ setInterval(function(){var b=d.querySelector('dialog'),a=d.activeElement;document.getElementById('log').textContent=JSON.stringify({case:k,calls:calls.length,open:!!(b&&b.open),kind:b?b.className:'',focus:a?(a.id||a.textContent.trim().slice(0,40)||a.tagName):'',status:d.querySelector('.form-status').textContent,name:form.elements.name.value,buttonOff:form.querySelector('[type=submit]').disabled,scrollLocked:d.documentElement.className,wide:d.documentElement.scrollWidth-w.innerWidth,addr:w.location.search.replace(/t=\d+/,'')},null,1)},300);
+};
+</script></body></html>
