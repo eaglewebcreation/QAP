@@ -140,6 +140,8 @@
       var box = document.createElement('dialog');
       if (!box.showModal) { say((r.title + '. ' + r.text).replace(/<[^>]+>/g, '')); return; } /* old browser: the line under the button */
       say('');
+      var old = document.querySelector('.form-pop');
+      if (old) old.remove(); /* a later answer takes the place of the first */
       box.className = 'form-pop is-' + kind;
       box.setAttribute('aria-labelledby', 'pop-title');
       box.setAttribute('aria-describedby', 'pop-text');
@@ -159,7 +161,7 @@
         if (back) back.focus({ preventScroll: true });
       });
       /* hold the page still, with room for the scrollbar so nothing shifts */
-      document.documentElement.style.setProperty('--pop-gap', window.innerWidth - document.documentElement.clientWidth + 'px');
+      if (!old) document.documentElement.style.setProperty('--pop-gap', window.innerWidth - document.documentElement.clientWidth + 'px');
       document.documentElement.classList.add('pop-open');
       box.showModal();
       box.querySelector('h2').focus({ preventScroll: true }); /* read out first, and a second press of Enter can't close it */
@@ -180,7 +182,7 @@
         showResult('sent', button, 'This is the preview site, so nothing was sent.');
         return;
       }
-      if (!window.fetch || !window.AbortController) return; /* old browser: the form posts by itself */
+      if (!window.fetch) return; /* old browser: the form posts by itself */
       e.preventDefault();
       if (sending) return;
       if (!/\d{3}.*\d{4}/.test(val('phone'))) { say('Please add a phone number with the area code.'); form.elements.phone.focus(); return; }
@@ -195,28 +197,30 @@
       };
       if (val('email')) data._replyto = val('email');
       sending = true; button.disabled = true; say('Sending...');
+      var shown = '';
       var done = function (kind) {
-        if (!sending) return;
-        sending = false; button.disabled = false; showResult(kind, button);
+        if (shown === kind) return;
+        if (!shown) { sending = false; button.disabled = false; }
         if (kind === 'sent') { form.reset(); if (out) out.textContent = 'feet'; }
+        shown = kind;
+        showResult(kind, button);
       };
-      /* FormSubmit can take over a minute to answer, though the request still goes through */
-      var ctl = new AbortController();
-      var timer = setTimeout(function () {
-        done('sent');
-        ctl.abort();
-      }, 12000);
+      /* FormSubmit can take up to two minutes to answer. Never cancel the request: say it's on its way after a
+         short wait, and if FormSubmit does turn it down later, the pop-up changes to say so. */
+      var timer = setTimeout(function () { done('sent'); }, 8000);
       try { localStorage.setItem('qapSent', JSON.stringify(past.concat(Date.now()))); } catch (err) {}
       fetch('https://formsubmit.co/ajax/' + form.action.split('/').pop(), {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl.signal
-      }).then(function (r) { return r.json().then(function (j) { return r.ok && String(j.success) === 'true'; }); })
-        .then(function (ok) {
-          clearTimeout(timer);
-          done(ok ? 'sent' : 'failed');
-        }).catch(function () {
-          clearTimeout(timer);
-          done('failed');
-        });
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), keepalive: true
+      }).then(function (r) {
+        return r.json().then(function (j) { return r.ok && String(j.success) === 'true'; }, function () { return false; });
+      }).then(function (ok) {
+        clearTimeout(timer);
+        done(ok ? 'sent' : 'failed');
+      }).catch(function () {
+        /* no answer at all: only a quick one means it never left */
+        clearTimeout(timer);
+        if (!shown) done('failed');
+      });
     });
   }
 
