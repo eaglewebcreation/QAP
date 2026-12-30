@@ -35,6 +35,18 @@ FORM_TO = "landon@qap-inc.com"  # Landon, Dec 15: send all quotes here
 # address is only the way through for a visitor without JavaScript. The first send from qap-inc.com makes FormSubmit
 # email FORM_TO an activation link, and nothing is delivered until it's clicked. The preview sends nothing.
 FORM_ACTION = "#estimate" if PREVIEW else f"https://formsubmit.co/{FORM_TO}"
+# Talon, Dec 30: Google Analytics on every page of the live site. The preview leaves it out, so test visits never count.
+GA_ID = "G-C7WKR2816M"
+GA_TAG = "" if PREVIEW else f"""<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+
+  gtag('config', '{GA_ID}');
+</script>
+"""
 
 SITE = {
     "name": "Quality Asphalt Paving",
@@ -852,7 +864,7 @@ def head(title, desc, path, schemas, og_image=OG_IMAGE, slab=False):
     return f"""<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+{GA_TAG}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
