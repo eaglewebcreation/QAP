@@ -122,13 +122,13 @@
     var TEL = '<a href="tel:+13075877283">(307) 587-7283</a>';
     var RESULT = {
       sent: {
-        title: 'Thanks, your request is on its way',
+        title: 'Thanks, Your Request Is on Its Way',
         text: "If you don't hear back within one business day, please call the office at " + TEL + '.',
         icon: '<path d="M14 25.5l7 7 14-15.5"/>',
         buttons: '<button class="btn btn-teal" type="button" data-close>Close</button>'
       },
       failed: {
-        title: "Your request didn't go through",
+        title: "Your Request Didn't Go Through",
         text: 'Please call the office and tell us about your project.',
         icon: '<path d="M24 13v14M24 34.5v.5"/>',
         buttons: '<a class="btn btn-teal pop-call" href="tel:+13075877283">Call (307) 587-7283</a>' +
